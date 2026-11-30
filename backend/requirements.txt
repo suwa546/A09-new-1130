@@ -1,0 +1,17 @@
+# Web Framework / API
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.0.0
+
+# Database
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.2.0
+
+# Device Communication (iPhone / Android / FeliCa)
+pymobiledevice3
+pyscard
+
+# Vision / Inspection AI
+opencv-python
+onnxruntime
+numpy
