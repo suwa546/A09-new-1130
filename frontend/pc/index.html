@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>中古スマホ検品システム（Android内部検査）</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- 左サイドバー（画面レイアウト資料共通） -->
+    <aside class="sidebar">
+      <div class="brand">
+        検品システム
+        <small>Android内部検査モジュール</small>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item disabled" title="他担当領域（PC-02）">ホーム</li>
+        <li class="nav-item active" id="nav-station">検査（検査台）</li>
+        <li class="nav-item disabled" title="他担当領域（PC-13）">在庫一覧</li>
+        <li class="nav-item disabled" title="他担当領域（PC-15）">作業時間</li>
+        <li class="nav-item disabled" title="他担当領域（PC-16）">ユーザー設定</li>
+      </ul>
+      <div class="sidebar-footer">
+        <div class="user-label">文教太郎（検査員）</div>
+        <div class="muted" id="adb-status-label">ADB状態確認中...</div>
+      </div>
+    </aside>
+
+    <!-- メインエリア -->
+    <main class="main">
+      <!-- 工程ステッパー（PC-04〜PC-11共通） -->
+      <header class="stepper-bar" id="stepper-bar">
+        <button class="step-pill" data-screen="PC-04">受付</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill" data-screen="PC-05">ロック</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill" data-screen="PC-07">内部検査</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill" data-screen="PC-08">動作テスト</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill" data-screen="PC-09">NFC</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill disabled" title="外観検査担当（PC-10）">外観</button>
+        <span class="step-arrow">▶</span>
+        <button class="step-pill disabled" title="判定・在庫登録担当（PC-11）">判定</button>
+        <span class="screen-badge" id="screen-badge">PC-03</span>
+      </header>
+
+      <div class="content">
+        <div id="global-alert" class="alert hidden"></div>
+
+        <!-- ==================== PC-03: 検査台（つないだ端末の一覧） ==================== -->
+        <section id="screen-PC-03" class="screen">
+          <div class="page-header">
+            <h1 class="page-title">検査台（つないだ端末の一覧）</h1>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-scan-usb">USB端末を再スキャン（ADB）</button>
+              <button class="btn" id="btn-add-demo-ok">デモ端末追加（Pixel 8・正常）</button>
+              <button class="btn" id="btn-add-demo-lock">デモ端末追加（Galaxy S23・ロックあり）</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>検査台スロット</th>
+                  <th>機種</th>
+                  <th>IMEI</th>
+                  <th>今の工程</th>
+                  <th>状態</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="station-table-body">
+                <tr><td colspan="6" class="muted">接続端末を読み込み中...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted">
+            ※ Android端末は「開発者向けオプション」でUSBデバッグを有効にしてPCに接続してください。複数台同時接続に対応しています。
+          </p>
+        </section>
+
+        <!-- ==================== PC-04: 受付（申込の呼び出し） ==================== -->
+        <section id="screen-PC-04" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">受付（申込の呼び出し）</h1>
+            <button class="btn" onclick="showScreen('PC-03')">検査台に戻る</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>USBで読み取った情報</h3>
+              <table class="kv-table">
+                <tbody>
+                  <tr><th>機種</th><td id="rec-model">-</td></tr>
+                  <tr><th>容量</th><td id="rec-capacity">-</td></tr>
+                  <tr><th>IMEI</th><td id="rec-imei">-</td></tr>
+                  <tr><th>シリアル番号</th><td id="rec-serial">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>申込の呼び出し</h3>
+              <div class="inline-form" style="margin-bottom: 10px;">
+                <input type="text" id="input-app-no" placeholder="申込番号を入れる（例：A0000000002）" />
+                <button class="btn btn-primary" id="btn-search-app-no">呼び出す</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm" id="btn-search-by-imei">IMEIで探す</button>
+                <button class="btn btn-sm" id="btn-search-all-apps">サンプル申込を表示</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>見つかった申込</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>申込番号</th>
+                  <th>氏名</th>
+                  <th>機種（申告）</th>
+                  <th>等級の目安</th>
+                  <th>仮査定額</th>
+                  <th>申込日</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="app-search-body">
+                <tr><td colspan="7" class="muted">申込番号を入力して「呼び出す」または「IMEIで探す」を押してください。</td></tr>
+              </tbody>
+            </table>
+            <div class="btn-row" style="margin-top: 16px; justify-content: flex-end;">
+              <button class="btn" id="btn-receive-without-app">申込なしで受付</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-05: ロックの確認と振り分け ==================== -->
+        <section id="screen-PC-05" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">ロックの確認と振り分け</h1>
+            <div class="btn-row">
+              <button class="btn" id="btn-recheck-lock">ロック状態を再取得（ADB）</button>
+              <button class="btn" onclick="showScreen('PC-03')">検査台に戻る</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>ロックの状態</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>項目</th>
+                  <th>状態</th>
+                  <th>わかること</th>
+                </tr>
+              </thead>
+              <tbody id="lock-table-body">
+                <tr><td colspan="3" class="muted">ロック状態を確認しています...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>振り分け</h3>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-route-reset">初期化して検査</button>
+              <button class="btn btn-warn" id="btn-route-unlock">売り手に解除を依頼</button>
+              <button class="btn btn-danger" id="btn-route-defective">機能不良として登録</button>
+            </div>
+            <p class="muted" style="margin-top: 10px;">
+              ※ アクティベーションロック（Googleアカウント連携）またはMDMがオンの端末は、売り手に解除を依頼して保留にしてください。
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== PC-06: 解除依頼と保留 ==================== -->
+        <section id="screen-PC-06" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">解除依頼と保留</h1>
+            <button class="btn" onclick="showScreen('PC-05')">ロック確認に戻る</button>
+          </div>
+
+          <div class="card">
+            <h3>対象端末・依頼先</h3>
+            <table class="kv-table">
+              <tbody>
+                <tr><th>対象端末</th><td id="ul-device">-</td></tr>
+                <tr><th>申込</th><td id="ul-app-no">-</td></tr>
+                <tr><th>ロック状態</th><td id="ul-lock-state">アクティベーションロック（Googleアカウント）あり</td></tr>
+                <tr><th>申込者</th><td id="ul-applicant">-</td></tr>
+                <tr><th>依頼先</th><td id="ul-contact">-</td></tr>
+              </tbody>
+            </table>
+            <div id="ul-no-app-warn" class="alert alert-warn hidden" style="margin-top: 12px;">
+              申込なしで受け付けた端末のため、DBルール（R11）により「保留として保存（下書き）」のみ可能です。送信するには先に申込をひも付けてください。
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>依頼内容・対応メモ</h3>
+            <div style="margin-bottom: 12px;">
+              <label><strong>依頼内容</strong></label>
+              <textarea id="ul-request-text">端末のアカウント連携解除をお願いします。</textarea>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label><strong>対応メモ</strong></label>
+              <textarea id="ul-note" placeholder="担当者間の引き継ぎメモなどを記入"></textarea>
+            </div>
+            <div style="margin-bottom: 14px; max-width: 280px;">
+              <label><strong>連絡方法（送信済み記録時に必須）</strong></label>
+              <select id="ul-channel">
+                <option value="">-- 選択 --</option>
+                <option value="EMAIL">メール</option>
+                <option value="PHONE">電話</option>
+                <option value="WEB_FORM">連絡フォーム</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button class="btn" onclick="showScreen('PC-05')">キャンセル</button>
+              <button class="btn btn-primary" id="btn-ul-save-draft">保留として保存</button>
+              <button class="btn btn-warn" id="btn-ul-mark-sent">送信済みとして記録</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-18: 初期化の実行結果 ==================== -->
+        <section id="screen-PC-18" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">初期化の実行結果</h1>
+            <button class="btn" onclick="showScreen('PC-05')">ロック確認に戻る</button>
+          </div>
+
+          <div class="card">
+            <h3>初期化の状態</h3>
+            <div class="status-box" id="reset-status-box">
+              <h2 id="reset-heading">初期化を開始してください</h2>
+              <p id="reset-message" class="muted">端末をUSBで接続したまま初期化を実行します（開発時は安全なドライランが既定です）。</p>
+              <div class="btn-row" style="justify-content: center; margin-top: 18px;" id="reset-actions">
+                <button class="btn btn-primary" id="btn-run-reset-safe">初期化を実行（安全ドライラン）</button>
+                <button class="btn btn-danger" id="btn-run-reset-real">実機ADB初期化を実行（データ消去）</button>
+                <button class="btn btn-sm" id="btn-run-reset-fail-sim">失敗時の画面をテスト</button>
+              </div>
+              <div class="btn-row hidden" style="justify-content: center; margin-top: 18px;" id="reset-done-actions">
+                <button class="btn btn-primary" id="btn-goto-internal">内部検査へ</button>
+              </div>
+              <div class="btn-row hidden" style="justify-content: center; margin-top: 18px;" id="reset-fail-actions">
+                <button class="btn btn-primary" id="btn-retry-reset">再試行</button>
+                <button class="btn" onclick="showScreen('PC-05')">ロック確認に戻る</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>初期化ジョブ・消去記録履歴（E020 / E013）</h3>
+            <table>
+              <thead>
+                <tr><th>試行番号</th><th>状態</th><th>開始日時 (UTC)</th><th>終了日時 (UTC)</th><th>消去記録ID</th><th>エラー</th></tr>
+              </thead>
+              <tbody id="reset-history-body">
+                <tr><td colspan="6" class="muted">まだ履歴がありません。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== PC-07: 内部検査（端末情報・セキュリティ） ==================== -->
+        <section id="screen-PC-07" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">内部検査（端末情報・セキュリティ）</h1>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-run-internal-scan">ADB＋検査アプリで自動取得</button>
+              <button class="btn" id="btn-goto-function-test">次へ（動作テスト）</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <h3>端末情報</h3>
+              <table class="kv-table">
+                <tbody>
+                  <tr><th>機種</th><td id="int-model">-</td></tr>
+                  <tr><th>容量</th><td id="int-capacity">-</td></tr>
+                  <tr><th>IMEI</th><td id="int-imei">-</td></tr>
+                  <tr><th>シリアル番号</th><td id="int-serial">-</td></tr>
+                  <tr><th>OS</th><td id="int-os">-</td></tr>
+                  <tr><th>バッテリー</th><td id="int-battery">-</td></tr>
+                  <tr><th>充放電回数</th><td id="int-cycle">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>セキュリティ</h3>
+              <table class="kv-table">
+                <tbody id="int-security-body">
+                  <tr><td colspan="2" class="muted">「自動取得」を押してください</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>自動テスト（Android 11項目）</h3>
+              <table class="kv-table">
+                <tbody id="int-autotest-body">
+                  <tr><td colspan="2" class="muted">「自動取得」を押してください</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-08: 動作テスト（Web検査・手動の確認） ==================== -->
+        <section id="screen-PC-08" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">動作テスト（Web検査・手動の確認）</h1>
+            <div class="btn-row">
+              <button class="btn" id="btn-refresh-web-results">Web検査結果を再読込</button>
+              <button class="btn btn-primary" id="btn-save-manual-next">保存して次へ（NFC）</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Web検査ページ（QRコード）</h3>
+              <div class="qr-box">
+                <div id="qr-container"></div>
+                <div class="url-box" id="web-test-url">セッション発行中...</div>
+                <div class="btn-row" style="margin-top: 10px;">
+                  <button class="btn btn-sm" id="btn-issue-web-session">QRを再発行</button>
+                  <a class="btn btn-sm btn-primary" id="link-open-web-test" href="#" target="_blank" rel="noopener">別タブでWeb検査を開く</a>
+                </div>
+              </div>
+
+              <h3>Web検査の結果</h3>
+              <table>
+                <thead>
+                  <tr><th>項目</th><th>判定</th><th>詳細</th></tr>
+                </thead>
+                <tbody id="web-results-body"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>手動で確かめる項目</h3>
+              <p class="muted">※ 手動で確定した項目はDBルール（R07）により、遅延Web結果で上書きされません。</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>項目</th>
+                    <th>OK / NG / 対象外</th>
+                  </tr>
+                </thead>
+                <tbody id="manual-items-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-09: NFC・FeliCa（データ消去の確認） ==================== -->
+        <section id="screen-PC-09" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">NFC・FeliCa（データ消去の確認）</h1>
+            <div class="btn-row">
+              <button class="btn" id="btn-disable-usb-debug">検査後：USBデバッグ無効化</button>
+              <button class="btn btn-primary" id="btn-finish-android-flow">次へ（外観検査へ引き継ぐ）</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>FeliCa（Android・おサイフケータイ）</h3>
+              <p class="muted">画面のロックを解除し、検査PCにつないだFeliCaリーダー（PaSoRi RC-S300）にかざしてください。</p>
+              <div>
+                <div class="muted">読み取った IDm</div>
+                <div class="idm-display" id="felica-idm">---- ---- ---- ----</div>
+              </div>
+              <div style="margin: 10px 0;">
+                結果：<span id="felica-result-badge" class="badge badge-warn">未確認</span>
+                <span class="muted" id="felica-note" style="margin-left: 8px;"></span>
+              </div>
+              <div class="btn-row" style="margin-top: 12px;">
+                <button class="btn btn-primary" id="btn-read-felica-real">FeliCaリーダーで読み取る</button>
+                <button class="btn" id="btn-read-felica-demo">デモIDmで読み取りテスト</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>NFCタグ（iPhone・Android共通）</h3>
+              <p class="muted">検査台のNFCタグに端末をかざし、開いたページ（WP-05）から結果が届くか確認します。</p>
+              <div style="margin: 10px 0;">
+                結果：<span id="nfc-result-badge" class="badge badge-warn">確認待ち</span>
+              </div>
+              <div class="url-box" id="nfc-url-box">NFCセッション未発行</div>
+              <div class="btn-row" style="margin-top: 12px;">
+                <button class="btn btn-sm" id="btn-issue-nfc-session">NFCセッション発行</button>
+                <a class="btn btn-sm btn-primary" id="link-open-nfc-test" href="#" target="_blank" rel="noopener">NFC結果ページ(WP-05)を開く</a>
+                <button class="btn btn-sm" id="btn-refresh-nfc">結果を更新</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>FeliCaのデータの消去</h3>
+            <p class="muted">
+              ※ ICチップ内のデータは端末を初期化しても消えません。「おサイフケータイ アプリ ＞ ご利用状況の確認」で前所有者のデータが残っていないか確認し、残っていれば削除後に「消去済み」を押してください。
+            </p>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-felica-wipe-done">消去済みとして記録</button>
+              <span id="felica-wipe-status" class="muted">未記録</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

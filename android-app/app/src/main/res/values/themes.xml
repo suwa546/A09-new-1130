@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.BelongInspector" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#1D4ED8</item>
+        <item name="colorPrimaryVariant">#1E40AF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+</resources>

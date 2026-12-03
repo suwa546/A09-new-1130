@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NFCタグの結果（WP-05）</title>
+  <link rel="stylesheet" href="./web-test.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="header-bar">
+      <h1>NFCタグの結果</h1>
+      <span class="wp-badge">WP-05</span>
+    </div>
+
+    <div class="card" id="nfc-loading">
+      <p>NFCタグの結果を検査PCへ送信しています...</p>
+    </div>
+
+    <div class="card hidden" id="nfc-ok">
+      <h2 style="color:#166534;margin-top:0;">NFCタグを読み取りました</h2>
+      <div class="meta-row">検査対象：<strong id="nfc-ok-model">-</strong></div>
+      <div class="meta-row">受付番号：<strong id="nfc-ok-app">-</strong></div>
+      <p>検査PCへ結果を送信しました。PCのNFC画面（PC-09）で結果を確認してください。</p>
+    </div>
+
+    <div class="card hidden" id="nfc-fail">
+      <h2 style="color:#991b1b;margin-top:0;">結果を送信できませんでした</h2>
+      <p id="nfc-fail-msg">通信を確認して再送信してください。</p>
+      <button class="btn btn-primary" id="btn-nfc-retry">再送信</button>
+    </div>
+
+    <div class="card hidden" id="nfc-expired">
+      <h2 style="color:#92400e;margin-top:0;">期限が切れています</h2>
+      <p>PCから検査をやり直してください。</p>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token") || "";
+    const tagId = params.get("tag") || "1";
+    const submissionKey = `nfc-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+    function showCard(id) {
+      ["nfc-loading", "nfc-ok", "nfc-fail", "nfc-expired"].forEach((k) => {
+        document.getElementById(k).classList.toggle("hidden", k !== id);
+      });
+    }
+
+    async function sendNfc() {
+      showCard("nfc-loading");
+      if (!token) {
+        document.getElementById("nfc-fail-msg").textContent = "トークンが指定されていません。";
+        showCard("nfc-fail");
+        return;
+      }
+      try {
+        const infoRes = await fetch(`/api/android/web-sessions/${encodeURIComponent(token)}`);
+        const info = await infoRes.json().catch(() => ({}));
+        if (!infoRes.ok) {
+          throw { status: infoRes.status, message: info?.detail?.message || "セッション取得エラー" };
+        }
+        if (info.session.is_expired && !info.session.is_completed) {
+          showCard("nfc-expired");
+          return;
+        }
+        const res = await fetch(`/api/android/web-sessions/${encodeURIComponent(token)}/nfc`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            submission_key: submissionKey,
+            tag_id: tagId,
+            user_agent: navigator.userAgent,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 410) {
+          showCard("nfc-expired");
+          return;
+        }
+        if (!res.ok) {
+          throw { status: res.status, message: data?.detail?.message || `HTTP ${res.status}` };
+        }
+        document.getElementById("nfc-ok-model").textContent = info.session.model_name || "Android端末";
+        document.getElementById("nfc-ok-app").textContent = info.session.application_no || `検査ID #${info.session.inspection_id}`;
+        showCard("nfc-ok");
+      } catch (err) {
+        document.getElementById("nfc-fail-msg").textContent = err.message || "通信エラーが発生しました。";
+        showCard("nfc-fail");
+      }
+    }
+
+    document.getElementById("btn-nfc-retry").addEventListener("click", sendNfc);
+    document.addEventListener("DOMContentLoaded", sendNfc);
+  </script>
+</body>
+</html>

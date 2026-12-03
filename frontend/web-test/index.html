@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>端末側 Web検査（WP-01〜WP-04）</title>
+  <link rel="stylesheet" href="./web-test.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="header-bar">
+      <h1 id="wp-title">Web検査</h1>
+      <span class="wp-badge" id="wp-badge">WP-01</span>
+    </div>
+
+    <!-- ==================== WP-01: Web検査一覧 ==================== -->
+    <section id="view-WP-01" class="wp-view">
+      <div class="card">
+        <div class="meta-row">検査対象：<strong id="dev-model">読込中...</strong></div>
+        <div class="meta-row">受付番号：<strong id="dev-app-no">-</strong></div>
+        <div class="progress-box">検査の進み具合：<span id="progress-count">0</span> / 5</div>
+      </div>
+
+      <button class="item-btn" onclick="openView('WP-02')">
+        <span>画面・タッチ検査を開始</span>
+        <span class="status-pill" id="pill-display-touch">未確認</span>
+      </button>
+
+      <button class="item-btn" onclick="openCameraAudio('camera')">
+        <span>カメラ・ライト検査を開始</span>
+        <span class="status-pill" id="pill-camera">未確認</span>
+      </button>
+
+      <button class="item-btn" onclick="openCameraAudio('speaker')">
+        <span>スピーカー（音を再生）</span>
+        <span class="status-pill" id="pill-speaker">未確認</span>
+      </button>
+
+      <button class="item-btn" onclick="openCameraAudio('mic')">
+        <span>マイク（録音して確認）</span>
+        <span class="status-pill" id="pill-mic">未確認</span>
+      </button>
+
+      <p class="muted" style="text-align: center; margin: 12px 0;">
+        カメラ・マイクの利用を許可してください
+      </p>
+
+      <button class="btn btn-primary" id="btn-submit-all">結果を送信</button>
+    </section>
+
+    <!-- ==================== WP-02: 画面・タッチ検査 ==================== -->
+    <section id="view-WP-02" class="wp-view hidden">
+      <div class="card">
+        <h3>画面の色むらを確認してください</h3>
+        <p class="muted">各色をタップすると全画面表示になります（タップで戻る）。</p>
+        <div class="color-bar">
+          <button class="color-swatch" style="background:#ffffff;color:#0f172a;" onclick="openFullColor('#ffffff')">白</button>
+          <button class="color-swatch" style="background:#000000;color:#ffffff;" onclick="openFullColor('#000000')">黒</button>
+          <button class="color-swatch" style="background:#ef4444;color:#ffffff;" onclick="openFullColor('#ef4444')">赤</button>
+          <button class="color-swatch" style="background:#22c55e;color:#ffffff;" onclick="openFullColor('#22c55e')">緑</button>
+          <button class="color-swatch" style="background:#2563eb;color:#ffffff;" onclick="openFullColor('#2563eb')">青</button>
+        </div>
+        <div><strong>画面の色むら・LCD 判定</strong></div>
+        <div class="judge-group" data-target="display">
+          <button class="judge-btn" data-val="PASS">正常</button>
+          <button class="judge-btn" data-val="FAIL">異常</button>
+          <button class="judge-btn" data-val="UNKNOWN">未確認</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>タッチ確認エリア</h3>
+        <p class="muted">指で各領域をなぞってください（未確認の白いマス：<strong id="remaining-cells">30</strong>個）</p>
+        <div class="touch-grid" id="touch-grid"></div>
+        <button class="btn" id="btn-reset-grid" style="margin-bottom: 12px;">マス目をリセット</button>
+
+        <div><strong>タッチ 判定</strong></div>
+        <div class="judge-group" data-target="touch">
+          <button class="judge-btn" data-val="PASS">正常</button>
+          <button class="judge-btn" data-val="FAIL">異常</button>
+          <button class="judge-btn" data-val="UNKNOWN">未確認</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="openView('WP-01')">結果を保存して検査一覧へ</button>
+    </section>
+
+    <!-- ==================== WP-03: カメラと音声の確認 ==================== -->
+    <section id="view-WP-03" class="wp-view hidden">
+      <div class="card">
+        <h3>カメラ・ライト</h3>
+        <video id="camera-video" playsinline autoplay muted></video>
+        <div class="btn-row">
+          <button class="btn" id="btn-start-camera">カメラ開始</button>
+          <button class="btn" id="btn-switch-camera">前面／背面切替</button>
+          <button class="btn" id="btn-toggle-torch">ライト点灯</button>
+        </div>
+        <div><strong>カメラ・ライト 判定</strong></div>
+        <div class="judge-group" data-target="camera">
+          <button class="judge-btn" data-val="PASS">正常</button>
+          <button class="judge-btn" data-val="FAIL">異常</button>
+          <button class="judge-btn" data-val="UNKNOWN">未確認</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>スピーカー</h3>
+        <p class="muted">音を再生して「音が聞こえましたか」を確認してください。</p>
+        <button class="btn" id="btn-play-tone">音を再生（880Hz）</button>
+        <div class="judge-group" data-target="speaker">
+          <button class="judge-btn" data-val="PASS">正常</button>
+          <button class="judge-btn" data-val="FAIL">異常</button>
+          <button class="judge-btn" data-val="UNKNOWN">未確認</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>マイク</h3>
+        <div class="btn-row">
+          <button class="btn" id="btn-rec-start">録音開始</button>
+          <button class="btn" id="btn-rec-stop" disabled>停止</button>
+          <button class="btn" id="btn-rec-play" disabled>録音を再生</button>
+        </div>
+        <div class="muted" id="mic-status">待機中</div>
+        <div class="judge-group" data-target="mic">
+          <button class="judge-btn" data-val="PASS">正常</button>
+          <button class="judge-btn" data-val="FAIL">異常</button>
+          <button class="judge-btn" data-val="UNKNOWN">未確認</button>
+        </div>
+      </div>
+
+      <p class="muted">※ 実行できない場合は検査員による確認へ進んでください。</p>
+      <button class="btn btn-primary" onclick="closeCameraAndReturn()">結果を保存して検査一覧へ</button>
+    </section>
+
+    <!-- ==================== WP-04: Web検査の送信結果 ==================== -->
+    <section id="view-WP-04" class="wp-view hidden">
+      <div class="card" id="result-ok-card">
+        <h2 style="color: #166534; margin-top: 0;">検査結果を送信しました</h2>
+        <div class="meta-row">受付番号：<strong id="res-app-no">-</strong></div>
+        <ul id="res-summary-list"></ul>
+        <p class="muted">PCの動作テスト画面（PC-08）に結果が反映されます。</p>
+        <button class="btn" onclick="openView('WP-01')">検査一覧へ</button>
+      </div>
+
+      <div class="card hidden" id="result-fail-card">
+        <h2 style="color: #991b1b; margin-top: 0;">送信できませんでした</h2>
+        <p id="res-error-msg">通信を確認してください。</p>
+        <div class="btn-row">
+          <button class="btn" onclick="openView('WP-01')">検査一覧へ</button>
+          <button class="btn btn-primary" id="btn-resubmit">再送信</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 全画面単色オーバーレイ -->
+  <div id="fullscreen-color" class="fullscreen-color hidden" onclick="closeFullColor()">
+    <div class="fullscreen-hint">画面をタップすると戻ります</div>
+  </div>
+
+  <script src="./web-test.js"></script>
+</body>
+</html>
