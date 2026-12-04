@@ -49,7 +49,9 @@ const MANUAL_ITEMS = [
 const WEB_RESULT_ITEMS = [
   { code: "DISPLAY_UNIFORMITY", label: "画面の色むら" },
   { code: "TOUCHSCREEN", label: "タッチ" },
-  { code: "CAMERA_REAR", label: "カメラ・ライト" },
+  { code: "CAMERA_REAR", label: "カメラ（背面）" },
+  { code: "CAMERA_FRONT", label: "フロントカメラ" },
+  { code: "FLASH", label: "ライト（フラッシュ）" },
   { code: "SPEAKER", label: "スピーカー" },
   { code: "MICROPHONE", label: "マイク" },
   { code: "NFC_TAG", label: "NFCタグ" },

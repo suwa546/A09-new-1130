@@ -1,12 +1,24 @@
 :root {
-  --bg: #f1f5f9;
+  /* スライド資料（PC画面と完全統一）のカラーパレット */
+  --bg: #f5f7fa;
   --card: #ffffff;
-  --border: #cbd5e1;
-  --text: #0f172a;
-  --muted: #64748b;
-  --primary: #1d4ed8;
-  --ok: #16a34a;
-  --ng: #dc2626;
+  --surface-sub: #eef3f8;
+  --border: #cfd8e3;
+  --text: #1f2933;
+  --muted: #52606d;
+  --primary: #1b365d;
+  --primary-hover: #142947;
+  --primary-soft: #e8eff7;
+  --primary-border: #b8cbe0;
+  --ok-bg: #e6f4ea;
+  --ok-text: #1b5e20;
+  --ok-border: #a8dab5;
+  --ng-bg: #fce8e6;
+  --ng-text: #b71c1c;
+  --ng-border: #f5b7b1;
+  --warn-bg: #fef7e0;
+  --warn-text: #8a5300;
+  --warn-border: #f8d882;
 }
 
 * {
@@ -16,7 +28,7 @@
 
 body {
   margin: 0;
-  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: "Meiryo", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -31,29 +43,40 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--primary);
 }
 
 .header-bar h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
+  color: var(--primary);
 }
 
 .wp-badge {
-  background: #1e293b;
+  background: var(--primary);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 16px;
   margin-bottom: 14px;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--primary);
+  border-left: 4px solid var(--primary);
+  padding-left: 8px;
 }
 
 .meta-row {
@@ -62,27 +85,65 @@ body {
 }
 
 .progress-box {
-  background: #eff6ff;
-  color: #1e40af;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 5px;
   font-weight: 700;
   margin-top: 10px;
+}
+
+.auto-banner {
+  padding: 10px 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  background: var(--surface-sub);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+}
+
+.auto-banner.ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+}
+
+.auto-banner.ng {
+  background: var(--ng-bg);
+  border-color: var(--ng-border);
+  color: var(--ng-text);
+}
+
+.auto-banner.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
 }
 
 .btn {
   display: block;
   width: 100%;
-  padding: 13px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 5px;
+  border: 1px solid var(--primary-border);
   background: #ffffff;
-  color: var(--text);
-  font-size: 15px;
+  color: var(--primary);
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   margin-bottom: 10px;
   text-align: center;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -91,16 +152,8 @@ body {
   color: #ffffff;
 }
 
-.btn-ok {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: #ffffff;
-}
-
-.btn-ng {
-  background: var(--ng);
-  border-color: var(--ng);
-  color: #ffffff;
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .btn-row {
@@ -120,47 +173,70 @@ body {
   align-items: center;
   width: 100%;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: #ffffff;
+  color: var(--text);
   margin-bottom: 10px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  text-align: left;
+}
+
+.item-btn:hover {
+  background: var(--surface-sub);
+  border-color: var(--primary-border);
+}
+
+.item-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
 }
 
 .status-pill {
   font-size: 12px;
   padding: 4px 10px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  color: #475569;
+  border-radius: 4px;
+  background: #eceff1;
+  color: #455a64;
+  border: 1px solid #cfd8dc;
+  white-space: nowrap;
 }
 
 .status-pill.PASS {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: var(--ok-border);
 }
 
 .status-pill.FAIL {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--ng-bg);
+  color: var(--ng-text);
+  border-color: var(--ng-border);
 }
 
-/* WP-02 単色色むら＆タッチ確認エリア */
+/* WP-02 単色色むらオーバーレイ */
 .color-bar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .color-swatch {
   padding: 12px 0;
-  border-radius: 8px;
-  border: 2px solid #94a3b8;
+  border-radius: 5px;
+  border: 2px solid var(--border);
   font-weight: 700;
   cursor: pointer;
+}
+
+.color-swatch.checked {
+  outline: 3px solid var(--primary);
 }
 
 .fullscreen-color {
@@ -168,84 +244,172 @@ body {
   inset: 0;
   z-index: 9999;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 24px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 28px;
 }
 
 .fullscreen-hint {
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(27, 54, 93, 0.85);
   color: #ffffff;
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 10px 18px;
+  border-radius: 6px;
   font-size: 13px;
+  font-weight: 600;
 }
 
-.touch-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+/* WP-02 画面全体フルスクリーンタッチ検査オーバーレイ */
+.fullscreen-touch {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 10000;
+  background: #cfd8e3;
+  overflow: hidden;
   touch-action: none;
   user-select: none;
-  background: #94a3b8;
-  padding: 4px;
-  border-radius: 8px;
-  margin-bottom: 12px;
+  -webkit-user-select: none;
+}
+
+.fullscreen-touch-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+  background: var(--primary-border);
+  touch-action: none;
 }
 
 .touch-cell {
-  aspect-ratio: 1 / 1;
   background: #ffffff;
-  border-radius: 4px;
-  transition: background 0.1s;
+  transition: background 0.08s;
 }
 
 .touch-cell.touched {
-  background: #22c55e;
+  background: #2e7d32;
 }
 
-/* WP-03 カメラプレビュー */
+/* 中央の情報HUDは pointer-events: none にして真下のマスも問題なくなぞれるようにする */
+.touch-hud {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: rgba(27, 54, 93, 0.82);
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.touch-hud small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.9;
+}
+
+.touch-abort-btn {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: 10px;
+  z-index: 10001;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* WP-03 カメラプレビュー・音声スペクトル */
 video#camera-video {
   width: 100%;
-  border-radius: 10px;
-  background: #0f172a;
-  max-height: 260px;
+  border-radius: 6px;
+  background: #102a43;
+  max-height: 240px;
   object-fit: cover;
   margin-bottom: 10px;
+}
+
+canvas#audio-meter {
+  width: 100%;
+  height: 76px;
+  border-radius: 6px;
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.metric-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+
+.metric-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .judge-group {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin: 10px 0 14px;
+  margin: 8px 0 12px;
 }
 
 .judge-btn {
-  padding: 10px;
-  border-radius: 8px;
-  border: 2px solid var(--border);
+  padding: 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
   background: #ffffff;
+  color: var(--text);
   font-weight: 700;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .judge-btn.selected-PASS {
-  background: #dcfce7;
-  border-color: #16a34a;
-  color: #166534;
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
 }
 
 .judge-btn.selected-FAIL {
-  background: #fee2e2;
-  border-color: #dc2626;
-  color: #991b1b;
+  background: var(--ng-bg);
+  border-color: var(--ng-border);
+  color: var(--ng-text);
 }
 
 .judge-btn.selected-UNKNOWN {
-  background: #fef3c7;
-  border-color: #d97706;
-  color: #92400e;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.env-note {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
 }
 
 .muted {
