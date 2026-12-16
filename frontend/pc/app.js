@@ -4,6 +4,7 @@
  */
 
 const API = "/api/android";
+const VISION_API = "/api/vision";
 
 const state = {
   currentScreen: "PC-01",
@@ -15,6 +16,12 @@ const state = {
   webSession: null,
   nfcSession: null,
   pollTimer: null,
+  appearance: null,
+  selectedSlotNo: 2, // 資料PC-10見本通り既定は「前面（横からの光）」
+  showDefectBoxes: true,
+  showEnhancedImage: false,
+  decision: null,
+  registeredInventory: null,
 };
 
 const STAGE_LABELS = {
@@ -35,9 +42,10 @@ const STATE_LABELS = {
   RESET_FAILED: { text: "初期化失敗", cls: "badge-ng" },
   ON_HOLD: { text: "保留", cls: "badge-warn" },
   DEFECTIVE: { text: "機能不良", cls: "badge-ng" },
+  COMPLETED: { text: "登録完了", cls: "badge-ok" },
 };
 
-const MANUAL_ITEMS = [
+const MANUAL_ITEMS_ANDROID = [
   { code: "POWER_BUTTON", label: "電源ボタン" },
   { code: "VOLUME_BUTTON", label: "音量ボタン" },
   { code: "HOME_BUTTON", label: "ホームボタン※" },
@@ -47,6 +55,28 @@ const MANUAL_ITEMS = [
   { code: "RECEIVER", label: "レシーバー" },
   { code: "BLUETOOTH", label: "Bluetooth" },
 ];
+
+const MANUAL_ITEMS_IOS = [
+  { code: "POWER_BUTTON", label: "電源ボタン" },
+  { code: "VOLUME_BUTTON", label: "音量ボタン" },
+  { code: "SILENT_SWITCH", label: "サイレントスイッチ" },
+  { code: "HOME_BUTTON", label: "ホームボタン※" },
+  { code: "VIBRATION", label: "バイブレーション" },
+  { code: "PROXIMITY_SENSOR", label: "近接センサー" },
+  { code: "EARPHONE", label: "イヤホン※" },
+  { code: "RECEIVER", label: "レシーバー" },
+  { code: "CELLULAR_4G_LTE", label: "4G/LTE" },
+  { code: "BLUETOOTH", label: "Bluetooth" },
+  { code: "ACTIVATION_LOCK", label: "アクティベーションロック（「探す」オフ）" },
+];
+
+function currentOsType() {
+  return state.bundle?.os_type || state.selectedConnection?.os_type || "android";
+}
+
+function getManualItems() {
+  return currentOsType() === "ios" ? MANUAL_ITEMS_IOS : MANUAL_ITEMS_ANDROID;
+}
 
 const WEB_RESULT_ITEMS = [
   { code: "DISPLAY_UNIFORMITY", label: "画面の色むら" },
@@ -136,7 +166,13 @@ function showScreen(screenId, scan = false) {
   stepper.querySelectorAll(".step-pill[data-screen]").forEach((btn) => {
     const sc = btn.getAttribute("data-screen");
     btn.classList.remove("active");
-    if (sc === screenId || (screenId === "PC-06" && sc === "PC-05") || (screenId === "PC-18" && sc === "PC-05")) {
+    if (
+      sc === screenId ||
+      (screenId === "PC-06" && sc === "PC-05") ||
+      (screenId === "PC-18" && sc === "PC-05") ||
+      (screenId === "PC-21" && sc === "PC-10") ||
+      (screenId === "PC-12" && sc === "PC-11")
+    ) {
       btn.classList.add("active");
     }
     if (!hasInspection && sc !== "PC-04") {
@@ -159,6 +195,10 @@ function showScreen(screenId, scan = false) {
   if (screenId === "PC-07") renderInternalScreen();
   if (screenId === "PC-08") initFunctionTestScreen();
   if (screenId === "PC-09") initNfcFelicaScreen();
+  if (screenId === "PC-10") loadAppearanceScreen();
+  if (screenId === "PC-21") renderPc21Screen();
+  if (screenId === "PC-11") loadDecisionScreen();
+  if (screenId === "PC-12") renderCompletionScreen();
 }
 
 window.showScreen = showScreen;
@@ -225,9 +265,10 @@ async function loadStationDevices(scan = true) {
   try {
     const data = await apiFetch(`/station/devices?scan=${scan}`);
     state.connections = data.connections || [];
-    document.getElementById("adb-status-label").textContent = state.demo ? "模擬端末のみ" : data.adb_available
-      ? "ADB利用可能（接続監視OK）"
-      : "ADB未検出（デモ利用可）";
+    const adbTxt = data.adb_available ? "ADB:OK" : "ADB:未検出";
+    const iosTxt = data.ios_available ? "iOS:OK" : "iOS:未検出";
+    const dbTxt = data.db_backend === "mariadb" ? "DB:MariaDB" : "DB:SQLite";
+    document.getElementById("adb-status-label").textContent = state.demo ? "模擬端末のみ" : `${adbTxt} / ${iosTxt} / ${dbTxt}`;
     renderStationTable();
   } catch (err) {
     showAlert(`端末一覧の取得に失敗しました: ${err.message}`, "ng");
@@ -250,10 +291,14 @@ function renderStationTable() {
       const actionBtn = c.inspection_id
         ? `<button class="btn btn-sm btn-primary" onclick="resumeInspection(${c.inspection_id}, '${c.current_stage || "LOCK_CHECK"}')">続きから</button>`
         : `<button class="btn btn-sm btn-primary" onclick="startReception(${c.id})">受付する</button>`;
+      const osBadge =
+        c.os_type === "ios"
+          ? `<span class="badge badge-na" style="margin-right:6px;">iPhone</span>`
+          : `<span class="badge badge-info" style="margin-right:6px;">Android</span>`;
       return `
         <tr>
           <td><strong>${c.slot_no}</strong></td>
-          <td>${escapeHtml(c.model_name || "Android端末")} ${c.capacity_gb ? `<span class="muted">(${c.capacity_gb}GB)</span>` : ""}</td>
+          <td>${osBadge}${escapeHtml(c.model_name || "端末")} ${c.capacity_gb ? `<span class="muted">(${c.capacity_gb}GB)</span>` : ""}</td>
           <td><code>${escapeHtml(c.imei || c.serial_number || "-")}</code></td>
           <td>${escapeHtml(stageText)}</td>
           <td><span class="badge ${st.cls}">${escapeHtml(st.text)}</span></td>
@@ -289,6 +334,8 @@ window.resumeInspection = async function (inspectionId, currentStage) {
       INTERNAL: "PC-07",
       FUNCTION_TEST: "PC-08",
       NFC_FELICA: "PC-09",
+      APPEARANCE: "PC-10",
+      DECISION: "PC-11",
     };
     showScreen(stageToScreen[currentStage] || "PC-07");
   } catch (err) {
@@ -538,7 +585,15 @@ function renderInternalScreen() {
   if (!state.bundle?.inspection) return;
   const insp = state.bundle.inspection;
   const eff = state.bundle.effective_results || {};
+  const isIos = currentOsType() === "ios";
   const deviceWiped = (state.bundle.wipe_events || []).some((w) => w.target === "DEVICE" && w.result === "SUCCESS");
+
+  document.getElementById("btn-run-internal-scan").textContent = isIos
+    ? "pymobiledevice3 で自動取得（iPhone）"
+    : "ADB＋検査アプリで自動取得（Android）";
+  document.getElementById("int-autotest-title").textContent = isIos
+    ? "自動テスト（iPhone：pymobiledevice3）"
+    : "自動テスト（Android 11項目）";
 
   document.getElementById("int-model").textContent = insp.model_name || "-";
   document.getElementById("int-capacity").textContent = insp.capacity_gb ? `${insp.capacity_gb}GB` : "-";
@@ -594,15 +649,26 @@ function renderInternalScreen() {
 
 async function runInternalScan() {
   if (!state.bundle?.inspection) return;
-  showAlert("ADBおよびAndroid検査アプリで端末情報・自動テストを取得しています...", "info");
+  const isIos = currentOsType() === "ios";
+  showAlert(
+    isIos
+      ? "pymobiledevice3 で iPhone の端末情報・セキュリティ・自動テストを取得しています..."
+      : "ADBおよびAndroid検査アプリで端末情報・自動テストを取得しています...",
+    "info"
+  );
   try {
     const data = await apiFetch(`/inspections/${state.bundle.inspection.id}/internal-scan`, {
       method: "POST",
-      body: JSON.stringify({ run_companion_app: true, staff_id: state.staffId }),
+      body: JSON.stringify({ run_companion_app: !isIos, staff_id: state.staffId }),
     });
     state.bundle = data.bundle;
     renderInternalScreen();
-    showAlert("内部検査（ADB＋自動テスト）の取得が完了し、DBへ保存しました。", "ok");
+    showAlert(
+      isIos
+        ? "iPhone 内部検査（pymobiledevice3）の取得が完了し、DBへ保存しました。"
+        : "Android 内部検査（ADB＋自動テスト）の取得が完了し、DBへ保存しました。",
+      "ok"
+    );
   } catch (err) {
     showAlert(`内部検査の取得に失敗しました: ${err.message}`, "ng");
   }
@@ -673,7 +739,7 @@ function renderWebResultsTable() {
 
 function renderManualItemsTable() {
   const eff = state.bundle?.effective_results || {};
-  document.getElementById("manual-items-body").innerHTML = MANUAL_ITEMS.map((item) => {
+  document.getElementById("manual-items-body").innerHTML = getManualItems().map((item) => {
     const cur = eff[item.code]?.result || "";
     const radio = (val, label) => `
       <label>
@@ -699,7 +765,7 @@ function renderManualItemsTable() {
 async function saveManualResultsAndNext() {
   if (!state.bundle?.inspection) return;
   const items = [];
-  for (const m of MANUAL_ITEMS) {
+  for (const m of getManualItems()) {
     const checked = document.querySelector(`input[name="manual_${m.code}"]:checked`);
     if (checked) {
       items.push({ item_code: m.code, result: checked.value, value_text: `手動確認: ${checked.value}` });
@@ -736,12 +802,18 @@ function renderNfcBox(sessionData) {
 
 function renderNfcFelicaStatus() {
   const eff = state.bundle?.effective_results || {};
+  const isIos = currentOsType() === "ios";
   const felica = eff.FELICA;
   const nfc = eff.NFC_TAG;
 
-  document.getElementById("felica-idm").textContent = felica?.value_text || "---- ---- ---- ----";
+  document.getElementById("felica-idm").textContent = isIos
+    ? "NFCタグで代用（iPhone）"
+    : felica?.value_text || "---- ---- ---- ----";
   document.getElementById("felica-result-badge").outerHTML = `<span id="felica-result-badge">${resultBadge(felica)}</span>`;
-  document.getElementById("felica-note").textContent = felica?.note || "";
+  document.getElementById("felica-note").textContent = isIos
+    ? "iPhoneはFeliCaリーダー非対応のため右側のNFCタグ読み取りで確認してください"
+    : felica?.note || "";
+  document.getElementById("btn-disable-usb-debug").classList.toggle("hidden", isIos);
 
   document.getElementById("nfc-result-badge").outerHTML = `<span id="nfc-result-badge">${resultBadge(nfc)}</span>`;
 
@@ -835,6 +907,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     await loadStationDevices(false);
   });
+  document.getElementById("btn-add-demo-ios").addEventListener("click", async () => {
+    await apiFetch("/station/demo-ios-device", {
+      method: "POST",
+      body: JSON.stringify({
+        product_type: "iPhone14,5",
+        model_name: "iPhone 13",
+        capacity_gb: 128,
+        imei: "356789012345678",
+        os_version: "iOS 17.5",
+        battery_pct: 87,
+        cycle_count: 412,
+        has_passcode: false,
+        has_mdm: false,
+        is_supervised: false,
+        has_jailbreak: false,
+        region_info: "J/A",
+        sim_ready: true,
+      }),
+    });
+    await loadStationDevices(false);
+  });
   document.getElementById("btn-add-demo-lock").addEventListener("click", async () => {
     await apiFetch("/station/demo-device", {
       method: "POST",
@@ -899,9 +992,479 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-refresh-nfc").addEventListener("click", refreshInspectionBundle);
   document.getElementById("btn-felica-wipe-done").addEventListener("click", markFelicaWipeDone);
   document.getElementById("btn-disable-usb-debug").addEventListener("click", disableUsbDebug);
-  document.getElementById("btn-finish-android-flow").addEventListener("click", () => {
-    showAlert("Android内部検査・動作テスト・NFC/FeliCa工程が完了しました！外観検査（PC-10）へ引き継ぎ可能です。", "ok");
+  document.getElementById("btn-finish-android-flow").addEventListener("click", () => showScreen("PC-10"));
+
+  // PC-10 外観検査
+  document.getElementById("btn-vision-upload").addEventListener("click", () => {
+    document.getElementById("vision-file-input").click();
   });
+  document.getElementById("vision-file-input").addEventListener("change", handleVisionFileUpload);
+  document.getElementById("btn-vision-demo-b").addEventListener("click", () => runVisionDemoCapture("grade_b", null));
+  document.getElementById("btn-vision-demo-a").addEventListener("click", () => runVisionDemoCapture("grade_a", null));
+  document.getElementById("btn-vision-demo-c").addEventListener("click", () => runVisionDemoCapture("grade_c", null));
+  document.getElementById("btn-vision-retake-demo").addEventListener("click", () =>
+    runVisionDemoCapture("retake_clean", state.selectedSlotNo)
+  );
+  document.getElementById("btn-vision-retake-btn").addEventListener("click", () =>
+    runVisionDemoCapture("retake_clean", state.selectedSlotNo)
+  );
+  document.getElementById("btn-vision-reanalyze").addEventListener("click", reanalyzeAppearance);
+  document.getElementById("btn-vision-confirm-grade").addEventListener("click", confirmAppearanceGrade);
+  document.getElementById("btn-vision-toggle-boxes").addEventListener("click", toggleDefectBoxes);
+  document.getElementById("btn-vision-toggle-enhanced").addEventListener("click", toggleEnhancedImage);
+  document.getElementById("btn-open-pc21").addEventListener("click", () => showScreen("PC-21"));
+
+  // PC-21 外観写真拡大
+  document.getElementById("pc21-face-select").addEventListener("change", syncSlotFromPc21Select);
+  document.getElementById("pc21-light-select").addEventListener("change", syncSlotFromPc21Select);
+  document.getElementById("btn-pc21-prev").addEventListener("click", () => {
+    state.selectedSlotNo = state.selectedSlotNo > 1 ? state.selectedSlotNo - 1 : 12;
+    renderPc21Screen();
+  });
+  document.getElementById("btn-pc21-next").addEventListener("click", () => {
+    state.selectedSlotNo = state.selectedSlotNo < 12 ? state.selectedSlotNo + 1 : 1;
+    renderPc21Screen();
+  });
+  document.getElementById("btn-pc21-toggle-boxes").addEventListener("click", toggleDefectBoxes);
+  document.getElementById("btn-pc21-toggle-enhanced").addEventListener("click", toggleEnhancedImage);
+
+  // PC-11 総合判定・在庫登録
+  document.getElementById("dec-carrier-result").addEventListener("change", () => {
+    const val = document.getElementById("dec-carrier-result").value;
+    document.getElementById("dec-restriction").textContent = `${val}（右で入力）`;
+  });
+  document.getElementById("btn-dec-refresh").addEventListener("click", loadDecisionScreen);
+  document.getElementById("btn-register-inventory").addEventListener("click", registerInventory);
 
   showLogin();
 });
+
+// ------------------------------------------------------------------ PC-10 / PC-21: 外観検査
+const VISION_FACES = ["前面", "背面", "上", "下", "左", "右"];
+const DEFECT_JP = { SCRATCH: "傷", DENT: "へこみ", CRACK: "割れ" };
+
+async function visionFetch(path, options = {}) {
+  const res = await fetch(`${state.demo ? "/demo" : ""}${VISION_API}${path}`, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data?.detail?.message || data?.detail || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+async function loadAppearanceScreen() {
+  if (!state.bundle?.inspection) return;
+  try {
+    state.appearance = await visionFetch(`/inspections/${state.bundle.inspection.id}`);
+    renderAppearanceScreen();
+  } catch (err) {
+    showAlert(`外観検査データの読込に失敗しました: ${err.message}`, "ng");
+  }
+}
+
+function renderAppearanceScreen() {
+  const ap = state.appearance;
+  if (!ap) return;
+
+  const badge = document.getElementById("vision-engine-badge");
+  badge.textContent = ap.gemini_configured
+    ? `判定エンジン: ${ap.engine_mode}`
+    : `判定エンジン: ${ap.engine_mode}（.envにGEMINI_API_KEY設定で高精度化）`;
+
+  document.getElementById("vision-capture-title").textContent = `撮影（12枚中 ${ap.captured_count}枚／採用 ${ap.accepted_count}枚）`;
+
+  // 2行（上からの光・横からの光）× 6列（前面〜右）のマトリクスを描画（資料PC-10準拠）
+  const matrix = document.getElementById("vision-slot-matrix");
+  let html = `<div></div>` + VISION_FACES.map((f) => `<div class="slot-col-head">${f}</div>`).join("");
+
+  const lightRows = [
+    { label: "上からの光", offset: 0 },
+    { label: "横からの光", offset: 1 },
+  ];
+  for (const row of lightRows) {
+    html += `<div class="slot-row-head">${row.label}</div>`;
+    for (let fIdx = 0; fIdx < 6; fIdx++) {
+      const slotNo = fIdx * 2 + 1 + row.offset;
+      const slotObj = ap.slots_detail?.[String(slotNo)];
+      const photo = slotObj?.photo;
+      const isSelected = state.selectedSlotNo === slotNo;
+      const isRetake = photo?.quality_status === "RETAKE_NEEDED";
+      const cls = `slot-tile ${isSelected ? "selected" : ""} ${isRetake ? "retake" : ""}`;
+      let inner = `<span>未撮影</span>`;
+      if (isRetake) {
+        inner = `<span>撮り直し</span>`;
+      } else if (photo) {
+        const dCount = (photo.defects || []).length;
+        const dot = dCount > 0 ? `<span class="slot-defect-dot">${dCount}</span>` : "";
+        inner = `<img src="${photo.image_url}&_t=${photo.id}" alt="slot ${slotNo}" />${dot}`;
+        // image_urlにはまだクエリがないので ?t= にする
+        inner = `<img src="${photo.image_url}?t=${photo.id}" alt="slot ${slotNo}" />${dot}`;
+      }
+      html += `<div class="${cls}" onclick="selectVisionSlot(${slotNo})" title="${escapeHtml(slotObj?.display_name || "")}">${inner}</div>`;
+    }
+  }
+  matrix.innerHTML = html;
+
+  // 自動判定サマリー
+  document.getElementById("vision-ai-grade").textContent = ap.ai_grade || "-";
+  const dc = ap.defect_counts || { SCRATCH: 0, DENT: 0, CRACK: 0 };
+  document.getElementById("vision-defect-summary").textContent =
+    `見つけた箇所：${ap.total_defects}（傷 ${dc.SCRATCH}・へこみ ${dc.DENT}）`;
+  document.getElementById("vision-crack-summary").innerHTML = ap.has_crack
+    ? `<span class="badge badge-ng">割れ：あり（${dc.CRACK}件・販売基準要確認）</span>`
+    : `割れ：なし`;
+  document.getElementById("vision-grade-reason-text").textContent = ap.grade_explanation || "";
+
+  const selGrade = document.getElementById("vision-verified-grade");
+  if (ap.verified_grade) {
+    selGrade.value = ap.verified_grade;
+  } else if (ap.ai_grade) {
+    selGrade.value = ap.ai_grade;
+  }
+  if (ap.grade_reason && !document.getElementById("vision-grade-reason").value) {
+    document.getElementById("vision-grade-reason").value = ap.grade_reason;
+  }
+
+  renderVisionPreview("vision-preview-stage", "vision-preview-title", "vision-selected-photo-meta");
+  syncVisionToggleLabels();
+}
+
+window.selectVisionSlot = function (slotNo) {
+  state.selectedSlotNo = slotNo;
+  renderAppearanceScreen();
+};
+
+function renderVisionPreview(stageId, titleId, metaId) {
+  const ap = state.appearance;
+  const stage = document.getElementById(stageId);
+  if (!ap || !stage) return;
+  const slotObj = ap.slots_detail?.[String(state.selectedSlotNo)];
+  const photo = slotObj?.photo;
+
+  if (titleId) {
+    const t = document.getElementById(titleId);
+    if (t) t.textContent = slotObj?.display_name || `スロット ${state.selectedSlotNo}`;
+  }
+  if (metaId) {
+    const m = document.getElementById(metaId);
+    if (m) {
+      m.textContent = photo
+        ? `試行 #${photo.attempt_no} ／ 品質: ${photo.quality_status} ／ 解析: ${photo.analysis_status} ／ 検出: ${(photo.defects || []).length}件`
+        : "この枠はまだ撮影されていません。";
+    }
+  }
+
+  if (!photo) {
+    stage.innerHTML = `<div class="muted">この枠にはまだ写真がありません。「選択枠に写真をアップロード」または「デモ撮影」を実行してください。</div>`;
+    return;
+  }
+
+  const src = state.showEnhancedImage
+    ? `${photo.enhanced_image_url}&t=${photo.id}`
+    : `${photo.image_url}?t=${photo.id}`;
+
+  let boxesHtml = "";
+  if (state.showDefectBoxes && photo.quality_status === "ACCEPTED") {
+    boxesHtml = (photo.defects || [])
+      .map((d) => {
+        const dt = String(d.defect_type || "SCRATCH").toUpperCase();
+        const cls = dt === "DENT" ? "dent" : dt === "CRACK" ? "crack" : "";
+        const label = `${DEFECT_JP[dt] || dt} ${Number(d.confidence).toFixed(2)}`;
+        return `
+          <div class="defect-box ${cls}" style="left:${(d.x * 100).toFixed(2)}%;top:${(d.y * 100).toFixed(2)}%;width:${(d.width * 100).toFixed(2)}%;height:${(d.height * 100).toFixed(2)}%;">
+            <span class="defect-tag">${escapeHtml(label)}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  const retakeBanner =
+    photo.quality_status === "RETAKE_NEEDED"
+      ? `<div class="alert alert-ng" style="position:absolute;bottom:8px;left:8px;right:8px;margin:0;padding:8px 12px;">暗い・ぶれた写真と判定されました。「撮り直す」から再撮影してください。</div>`
+      : "";
+
+  stage.innerHTML = `
+    <div class="preview-wrap">
+      <img src="${src}" alt="appearance photo" />
+      <div class="defect-overlay">${boxesHtml}</div>
+    </div>
+    ${retakeBanner}
+  `;
+}
+
+function syncVisionToggleLabels() {
+  const bTxt = `傷の表示：${state.showDefectBoxes ? "オン" : "オフ"}`;
+  const eTxt = `傷強調：${state.showEnhancedImage ? "オン" : "オフ"}`;
+  ["btn-vision-toggle-boxes", "btn-pc21-toggle-boxes"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = bTxt;
+  });
+  ["btn-vision-toggle-enhanced", "btn-pc21-toggle-enhanced"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = eTxt;
+  });
+}
+
+function toggleDefectBoxes() {
+  state.showDefectBoxes = !state.showDefectBoxes;
+  syncVisionToggleLabels();
+  if (state.currentScreen === "PC-10") {
+    renderVisionPreview("vision-preview-stage", "vision-preview-title", "vision-selected-photo-meta");
+  } else if (state.currentScreen === "PC-21") {
+    renderPc21Screen();
+  }
+}
+
+function toggleEnhancedImage() {
+  state.showEnhancedImage = !state.showEnhancedImage;
+  syncVisionToggleLabels();
+  if (state.currentScreen === "PC-10") {
+    renderVisionPreview("vision-preview-stage", "vision-preview-title", "vision-selected-photo-meta");
+  } else if (state.currentScreen === "PC-21") {
+    renderPc21Screen();
+  }
+}
+
+async function handleVisionFileUpload(event) {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file || !state.bundle?.inspection) return;
+
+  showAlert(`スロット ${state.selectedSlotNo} の画像をアップロードして解析しています...`, "info");
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const data = await visionFetch(`/inspections/${state.bundle.inspection.id}/photos`, {
+        method: "POST",
+        body: JSON.stringify({
+          slot_no: state.selectedSlotNo,
+          image_base64: reader.result,
+          filename: file.name,
+          staff_id: state.staffId,
+        }),
+      });
+      state.appearance = data.appearance;
+      renderAppearanceScreen();
+      if (data.quality.quality_status === "RETAKE_NEEDED") {
+        showAlert(`撮り直しが必要です：${data.quality.reason}`, "warn");
+      } else {
+        showAlert(`解析完了（エンジン: ${data.engine_used}）。品質OK・AI等級を更新しました。`, "ok");
+      }
+    } catch (err) {
+      showAlert(`アップロード解析エラー: ${err.message}`, "ng");
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runVisionDemoCapture(scenario, slotNo) {
+  if (!state.bundle?.inspection) return;
+  showAlert(slotNo ? `スロット ${slotNo} を撮り直し＆再解析中...` : "12枚のデモ撮影・品質チェック・傷解析を実行中...", "info");
+  try {
+    const data = await visionFetch(`/inspections/${state.bundle.inspection.id}/demo-capture`, {
+      method: "POST",
+      body: JSON.stringify({ scenario, slot_no: slotNo, staff_id: state.staffId }),
+    });
+    state.appearance = data.appearance;
+    renderAppearanceScreen();
+    showAlert(
+      slotNo
+        ? `スロット ${slotNo} の撮り直しが完了しました（R06: 新試行として採用更新）。`
+        : `12枚の撮影・自動解析が完了しました（AI判定等級: ${data.appearance.ai_grade}）。`,
+      "ok"
+    );
+  } catch (err) {
+    showAlert(`デモ撮影エラー: ${err.message}`, "ng");
+  }
+}
+
+async function reanalyzeAppearance() {
+  if (!state.bundle?.inspection) return;
+  showAlert("採用中の外観写真をすべて再解析しています...", "info");
+  try {
+    const data = await visionFetch(`/inspections/${state.bundle.inspection.id}/analyze`, { method: "POST" });
+    state.appearance = data.appearance;
+    renderAppearanceScreen();
+    showAlert(`再解析が完了しました（AI等級: ${data.appearance.ai_grade}）。`, "ok");
+  } catch (err) {
+    showAlert(`再解析エラー: ${err.message}`, "ng");
+  }
+}
+
+async function confirmAppearanceGrade() {
+  if (!state.bundle?.inspection) return;
+  const verifiedGrade = document.getElementById("vision-verified-grade").value;
+  const gradeReason = document.getElementById("vision-grade-reason").value.trim() || null;
+  try {
+    const data = await visionFetch(`/inspections/${state.bundle.inspection.id}/confirm-grade`, {
+      method: "POST",
+      body: JSON.stringify({ verified_grade: verifiedGrade, grade_reason: gradeReason, staff_id: state.staffId }),
+    });
+    state.bundle = data.bundle;
+    state.appearance = data.appearance;
+    renderAppearanceScreen();
+    showScreen("PC-11");
+    showAlert(`外観等級「${verifiedGrade}」を確定しました。続いて総合判定・在庫登録を行ってください。`, "ok");
+  } catch (err) {
+    showAlert(`等級確定エラー: ${err.message}`, "ng");
+  }
+}
+
+function renderPc21Screen() {
+  if (!state.appearance) return;
+  const fIdx = Math.floor((state.selectedSlotNo - 1) / 2);
+  const lIdx = (state.selectedSlotNo - 1) % 2;
+  document.getElementById("pc21-face-select").value = String(fIdx);
+  document.getElementById("pc21-light-select").value = String(lIdx);
+  const slotObj = state.appearance.slots_detail?.[String(state.selectedSlotNo)];
+  document.getElementById("pc21-title").textContent =
+    `外観写真の拡大 ／ ${slotObj?.display_name || `スロット ${state.selectedSlotNo}`}`;
+  renderVisionPreview("pc21-preview-stage", null, null);
+  syncVisionToggleLabels();
+}
+
+function syncSlotFromPc21Select() {
+  const fIdx = Number(document.getElementById("pc21-face-select").value);
+  const lIdx = Number(document.getElementById("pc21-light-select").value);
+  state.selectedSlotNo = fIdx * 2 + 1 + lIdx;
+  renderPc21Screen();
+}
+
+// ------------------------------------------------------------------ PC-11 / PC-12: 総合判定・在庫登録
+const SCREEN_RETURN_LABELS = {
+  "PC-07": "内部検査に戻る",
+  "PC-08": "動作テストに戻る",
+  "PC-09": "NFC・FeliCaに戻る",
+  "PC-10": "外観検査に戻る",
+};
+
+async function loadDecisionScreen() {
+  if (!state.bundle?.inspection) return;
+  try {
+    state.decision = await apiFetch(`/inspections/${state.bundle.inspection.id}/decision-summary`);
+    if (state.decision.inventory) {
+      state.registeredInventory = state.decision.inventory;
+      showScreen("PC-12");
+      return;
+    }
+    renderDecisionScreen();
+  } catch (err) {
+    showAlert(`総合判定の読込に失敗しました: ${err.message}`, "ng");
+  }
+}
+
+function renderDecisionScreen() {
+  const d = state.decision;
+  if (!d) return;
+
+  const restVal = document.getElementById("dec-carrier-result").value || "○";
+  document.getElementById("dec-restriction").textContent = `${restVal}（右で入力）`;
+
+  const simLock = d.sim_lock;
+  document.getElementById("dec-simlock").innerHTML = simLock
+    ? `${resultBadge(simLock)} <span class="muted">${escapeHtml(simLock.value_text || "")}</span>`
+    : `<span class="badge badge-warn">未確認</span>`;
+
+  document.getElementById("dec-crack").innerHTML = d.has_crack
+    ? `<span class="badge badge-ng">あり（要確認）</span>`
+    : `<span class="badge badge-ok">なし</span>`;
+
+  document.getElementById("dec-battery").textContent =
+    d.battery_pct != null ? `最大容量 ${d.battery_pct}%` : "取得不可／未スキャン";
+
+  const unconfirmed = d.unconfirmed_items || [];
+  document.getElementById("dec-functions").innerHTML =
+    unconfirmed.length === 0
+      ? `<span class="badge badge-ok">全項目確認済み</span>`
+      : `<span class="badge badge-warn">未確認が ${unconfirmed.length} つ</span>`;
+
+  document.getElementById("dec-appearance-grade").textContent = d.verified_grade
+    ? `${d.verified_grade}（確定済み）`
+    : "未確定（外観検査で確定してください）";
+
+  if (d.verified_grade) {
+    document.getElementById("dec-sale-grade").value = d.verified_grade;
+  }
+  const buyEl = document.getElementById("dec-buy-yen");
+  if (!buyEl.value && d.suggested_buy_yen != null) {
+    buyEl.value = String(d.suggested_buy_yen);
+  }
+  const sellEl = document.getElementById("dec-sell-yen");
+  if (!sellEl.value && d.suggested_buy_yen != null) {
+    sellEl.value = String(Math.round((d.suggested_buy_yen * 1.45) / 100) * 100);
+  }
+
+  // 未確認警告枠（資料PC-11点線ボックス）
+  const warnBox = document.getElementById("dec-unconfirmed-box");
+  const regBtn = document.getElementById("btn-register-inventory");
+  if (unconfirmed.length > 0) {
+    warnBox.classList.remove("hidden");
+    document.getElementById("dec-unconfirmed-text").textContent = unconfirmed.map((u) => u.label).join("、");
+    const uniqueScreens = [...new Set(unconfirmed.map((u) => u.screen_id))];
+    document.getElementById("dec-unconfirmed-actions").innerHTML = uniqueScreens
+      .map(
+        (sc) =>
+          `<button class="btn btn-sm" onclick="showScreen('${sc}')">${escapeHtml(SCREEN_RETURN_LABELS[sc] || sc)}</button>`
+      )
+      .join("");
+    regBtn.disabled = true;
+  } else {
+    warnBox.classList.add("hidden");
+    regBtn.disabled = false;
+  }
+}
+
+async function registerInventory() {
+  if (!state.bundle?.inspection) return;
+  const carrier = document.getElementById("dec-carrier").value;
+  const carrierResult = document.getElementById("dec-carrier-result").value;
+  const buyRaw = document.getElementById("dec-buy-yen").value.trim();
+  const sellRaw = document.getElementById("dec-sell-yen").value.trim();
+  const saleGrade = document.getElementById("dec-sale-grade").value;
+
+  if (buyRaw === "" || Number(buyRaw) < 0 || !Number.isInteger(Number(buyRaw))) {
+    showAlert("買取価格（円）を0以上の整数で入力してください（R08必須）。", "ng");
+    return;
+  }
+  if (sellRaw === "" || Number(sellRaw) < 0 || !Number.isInteger(Number(sellRaw))) {
+    showAlert("販売価格（円）を0以上の整数で入力してください（R08必須）。", "ng");
+    return;
+  }
+
+  try {
+    const data = await apiFetch(`/inspections/${state.bundle.inspection.id}/register-inventory`, {
+      method: "POST",
+      body: JSON.stringify({
+        carrier,
+        carrier_result: carrierResult,
+        buy_amount_yen: Number(buyRaw),
+        sell_amount_yen: Number(sellRaw),
+        sale_grade: saleGrade,
+        staff_id: state.staffId,
+      }),
+    });
+    state.bundle = data.bundle;
+    state.registeredInventory = data.inventory;
+    showScreen("PC-12");
+  } catch (err) {
+    showAlert(`在庫登録エラー: ${err.message}`, "ng");
+  }
+}
+
+function renderCompletionScreen() {
+  const inv = state.registeredInventory || state.decision?.inventory;
+  const insp = state.bundle?.inspection;
+  if (!inv) return;
+  document.getElementById("done-inventory-code").textContent = inv.inventory_code;
+  document.getElementById("done-model").textContent = insp?.model_name || "-";
+  document.getElementById("done-imei").textContent = insp?.imei || "-";
+  document.getElementById("done-sale-grade").textContent = `${inv.sale_grade}（外観確定等級: ${insp?.verified_grade || "-"}）`;
+  document.getElementById("done-prices").textContent =
+    `買取 ${Number(inv.buy_amount_yen).toLocaleString()}円 ／ 販売 ${Number(inv.sell_amount_yen).toLocaleString()}円`;
+  document.getElementById("done-status").textContent = `検査済 (${inv.status}) ／ 三つ星: 判定待ち (${inv.three_star_status})`;
+}

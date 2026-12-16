@@ -10,4 +10,6 @@ C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 --abort-sou
 python scripts/validate_mysql_schema.py
 ```
 
-接続設定はプロジェクト直下の `.env.example` を参照。MariaDB版の初期状態では従業員も案件も0件。受付には有効な管理者アカウントが必要。開発用SQLiteは従来のスキーマを使用する。
+プロジェクト直下に `.env` がなければ、PowerShell で `Copy-Item .env.example .env` を実行する。既存の `.env` がある場合は `DATABASE_URL` の設定を確認する。
+
+MariaDB版の初期状態では従業員も案件も0件。受付には有効な管理者アカウントが必要。開発用SQLiteは従来のスキーマを使用する。

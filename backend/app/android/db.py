@@ -58,9 +58,9 @@ def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def configured_database_url() -> str | None:
-    """環境変数、またはリポジトリ直下の.envからDATABASE_URLを取得する。"""
-    environment_value = os.environ.get("DATABASE_URL")
+def configured_env_value(key_name: str) -> str | None:
+    """環境変数、またはリポジトリ直下の.envから指定キーの値を取得する。"""
+    environment_value = os.environ.get(key_name)
     if environment_value:
         return environment_value
     if not LOCAL_ENV_PATH.is_file():
@@ -70,9 +70,14 @@ def configured_database_url() -> str | None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        if key.strip() == "DATABASE_URL":
+        if key.strip() == key_name:
             return value.strip().strip("'\"") or None
     return None
+
+
+def configured_database_url() -> str | None:
+    """環境変数、またはリポジトリ直下の.envからDATABASE_URLを取得する。"""
+    return configured_env_value("DATABASE_URL")
 
 
 SCHEMA_SQL = """
@@ -587,15 +592,16 @@ class AndroidInspectionDB:
             """,
             (sha256_hex("demo-inspector-password"), now, sha256_hex("demo-admin-password"), now),
         )
-        # 資料PC-04に準拠したサンプル仮査定・買取申込
+        # 資料PC-04に準拠したサンプル仮査定・買取申込（Android / iPhone両対応）
         conn.execute(
             """
             INSERT INTO pre_appraisals (id, model_name, capacity_gb, color, grade, amount_yen, assessed_at)
             VALUES
                 (1, 'Google Pixel 8', 128, 'Obsidian', 'B', 38000, ?),
-                (2, 'Galaxy S23', 256, 'Phantom Black', 'A', 52000, ?)
+                (2, 'Galaxy S23', 256, 'Phantom Black', 'A', 52000, ?),
+                (3, 'iPhone 13', 128, 'Midnight', 'B', 42000, ?)
             """,
-            (now, now),
+            (now, now, now),
         )
         conn.execute(
             """
@@ -603,9 +609,10 @@ class AndroidInspectionDB:
                 (id, application_no, appraisal_id, applicant_name, applicant_email, declared_imei, submitted_at)
             VALUES
                 (1, 'A0000000002', 1, '文教太郎', 'seller-pixel@example.com', '351234567890123', ?),
-                (2, 'A0000000003', 2, '文教花子', 'seller-galaxy@example.com', '359876543210987', ?)
+                (2, 'A0000000003', 2, '文教花子', 'seller-galaxy@example.com', '359876543210987', ?),
+                (3, 'A0000000001', 3, '文教一郎', 'seller-iphone@example.com', '356789012345678', ?)
             """,
-            (now, now),
+            (now, now, now),
         )
 
     def _record_item(self, conn, inspection_id, code, source, result, value, note, recorded_by, now):
@@ -1039,9 +1046,22 @@ class AndroidInspectionDB:
                 )
             inspection_id = int(cur_insp.lastrowid)
 
-            # Android対象外2項目（サイレントスイッチ・3Dタッチ）を初期記録
-            for na_code in ("SILENT_SWITCH", "FORCE_TOUCH"):
-                self._record_item(conn, inspection_id, na_code, SOURCE_AUTO, RESULT_NA, "Android非搭載", "Android対象外項目", staff_id, now)
+            # OSごとの対象外項目を初期記録（Android: サイレントスイッチ/3Dタッチ、iPhone: FeliCaはNFCで代用）
+            os_type = str(info.get("os_type") or "").lower()
+            is_ios = (
+                os_type == "ios"
+                or (os_version and "ios" in str(os_version).lower())
+                or (model_name and "iphone" in str(model_name).lower())
+            )
+            if is_ios:
+                self._record_item(
+                    conn, inspection_id, "FELICA", SOURCE_AUTO, RESULT_NA,
+                    "iPhoneはNFCタグ読み取りで代用", "iPhone仕様（Wallet未登録時はFeliCaリーダー非応答）",
+                    staff_id, now,
+                )
+            else:
+                for na_code in ("SILENT_SWITCH", "FORCE_TOUCH"):
+                    self._record_item(conn, inspection_id, na_code, SOURCE_AUTO, RESULT_NA, "Android非搭載", "Android対象外項目", staff_id, now)
 
             conn.execute(
                 f"""
@@ -1771,6 +1791,482 @@ class AndroidInspectionDB:
             "web_sessions": web_sessions,
             "stage_runs": stage_runs,
         }
+
+    # ------------------------------------------------------------------ PC-10 / PC-21: 外観検査 (E007, E008, R06)
+    def save_appearance_photo(
+        self,
+        inspection_id: int,
+        slot_no: int,
+        object_key: str,
+        quality_status: str = "ACCEPTED",
+        analysis_status: str = "PENDING",
+        staff_id: int = 1,
+    ) -> dict[str, Any]:
+        """R06: slot_noは1〜12、attempt_noは同枠で撮り直すたびに加算。
+        同じ inspection_id・slot_no で quality_status='ACCEPTED' は最大1枚とし、
+        同一トランザクションで旧画像の採用解除と新画像の保存を行う。
+        """
+        if not (1 <= slot_no <= 12):
+            raise DomainRuleError("R06_INVALID_SLOT", f"撮影枠スロットは1〜12を指定してください: {slot_no}")
+        if quality_status not in ("ACCEPTED", "RETAKE_NEEDED", "SUPERSEDED"):
+            raise DomainRuleError("R06_INVALID_QUALITY", f"不正な画像品質状態です: {quality_status}")
+
+        now = utc_now_iso()
+        with self.connect() as conn:
+            insp = self._assert_inspection_editable(conn, inspection_id)
+            max_row = conn.execute(
+                "SELECT COALESCE(MAX(attempt_no), 0) AS max_att FROM photos WHERE inspection_id = ? AND slot_no = ?",
+                (inspection_id, slot_no),
+            ).fetchone()
+            attempt_no = int(max_row["max_att"]) + 1
+
+            # R06: 新規画像が ACCEPTED の場合、同スロットの旧 ACCEPTED を SUPERSEDED へ解除
+            if quality_status == "ACCEPTED":
+                conn.execute(
+                    """
+                    UPDATE photos
+                    SET quality_status = 'SUPERSEDED'
+                    WHERE inspection_id = ? AND slot_no = ? AND quality_status = 'ACCEPTED'
+                    """,
+                    (inspection_id, slot_no),
+                )
+
+            fields = (inspection_id, slot_no, attempt_no, object_key, quality_status, analysis_status, now)
+            if self.database_url:
+                cur = conn.execute("""
+                    INSERT INTO photos
+                        (case_id, purpose, inspection_id, slot_no, attempt_no, object_key,
+                         quality_status, analysis_status, captured_at)
+                    VALUES (?, 'INSPECTION', ?, ?, ?, ?, ?, ?, ?)
+                """, (insp["device_id"], *fields))
+            else:
+                cur = conn.execute("""
+                    INSERT INTO photos
+                        (inspection_id, slot_no, attempt_no, object_key, quality_status, analysis_status, captured_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, fields)
+            photo_id = int(cur.lastrowid)
+
+            conn.execute(
+                """
+                UPDATE station_connections
+                SET current_stage = 'APPEARANCE', state = 'IN_PROGRESS'
+                WHERE inspection_id = ? AND disconnected_at IS NULL
+                """,
+                (inspection_id,),
+            )
+            self._start_or_switch_stage(conn, insp["device_id"], inspection_id, staff_id, "APPEARANCE")
+            photo = dict(conn.execute("SELECT * FROM photos WHERE id = ?", (photo_id,)).fetchone())
+            photo["defects"] = []
+            return photo
+
+    def save_photo_defects(
+        self,
+        photo_id: int,
+        defects: list[dict[str, Any]],
+        analysis_status: str = "SUCCEEDED",
+    ) -> dict[str, Any]:
+        """E008 defects を保存し、対象 photos 行の analysis_status を更新する。"""
+        now = utc_now_iso()
+        with self.connect() as conn:
+            photo = conn.execute("SELECT * FROM photos WHERE id = ?", (photo_id,)).fetchone()
+            if not photo:
+                raise DomainRuleError("NOT_FOUND", f"画像ID {photo_id} が見つかりません。", 404)
+            if photo["inspection_id"] is not None:
+                self._assert_inspection_editable(conn, photo["inspection_id"])
+
+            normalized = [
+                {
+                    "photo_id": photo_id,
+                    "defect_type": str(d["defect_type"]).upper()[:16],
+                    "x": round(float(d["x"]), 7),
+                    "y": round(float(d["y"]), 7),
+                    "width": round(float(d["width"]), 7),
+                    "height": round(float(d["height"]), 7),
+                    "confidence": round(float(d["confidence"]), 4),
+                    "detected_at": now,
+                }
+                for d in defects
+            ]
+            if self.database_url:
+                conn.execute(
+                    "UPDATE photos SET defects = ?, analysis_status = ? WHERE id = ?",
+                    (json.dumps(normalized, allow_nan=False), analysis_status, photo_id),
+                )
+            else:
+                conn.execute("DELETE FROM defects WHERE photo_id = ?", (photo_id,))
+                for d in normalized:
+                    conn.execute("""
+                        INSERT INTO defects
+                            (photo_id, defect_type, x, y, width, height, confidence, detected_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (photo_id, d["defect_type"], d["x"], d["y"], d["width"], d["height"], d["confidence"], now))
+                conn.execute("UPDATE photos SET analysis_status = ? WHERE id = ?", (analysis_status, photo_id))
+            updated_photo = dict(conn.execute("SELECT * FROM photos WHERE id = ?", (photo_id,)).fetchone())
+            self._load_defects(conn, [updated_photo])
+            return updated_photo
+
+    def _load_defects(self, conn: Any, photos: list[dict[str, Any]]) -> None:
+        """MariaDB の JSON と SQLite の傷検出行を同じ形式で返す。"""
+        if not photos:
+            return
+        if self.database_url:
+            for photo in photos:
+                photo["defects"] = sorted(json.loads(photo["defects"]), key=lambda d: d["confidence"], reverse=True)
+            return
+        by_id = {p["id"]: p for p in photos}
+        for photo in photos:
+            photo["defects"] = []
+        placeholders = ",".join("?" for _ in photos)
+        for d in conn.execute(
+            f"SELECT * FROM defects WHERE photo_id IN ({placeholders}) ORDER BY confidence DESC",
+            list(by_id),
+        ).fetchall():
+            by_id[d["photo_id"]]["defects"].append(dict(d))
+
+    def update_inspection_ai_grade(self, inspection_id: int, ai_grade: str) -> dict[str, Any]:
+        """E005 inspections.ai_grade を更新する。"""
+        grade = ai_grade.strip().upper()
+        if grade not in ("A", "B", "C"):
+            raise DomainRuleError("INVALID_GRADE", f"AI判定等級は A/B/C を指定してください: {grade}")
+        with self.connect() as conn:
+            self._assert_inspection_editable(conn, inspection_id)
+            conn.execute("UPDATE inspections SET ai_grade = ? WHERE id = ?", (grade, inspection_id))
+            return dict(conn.execute("SELECT * FROM inspections WHERE id = ?", (inspection_id,)).fetchone())
+
+    def confirm_appearance_grade(
+        self,
+        inspection_id: int,
+        verified_grade: str,
+        grade_reason: str | None = None,
+        staff_id: int = 1,
+    ) -> dict[str, Any]:
+        """PC-10: 確定等級を保存する（DB設計書 E005: AI等級を変更する場合は grade_reason 必須）。"""
+        grade = verified_grade.strip().upper()
+        if grade not in ("A", "B", "C"):
+            raise DomainRuleError("INVALID_GRADE", f"確定等級は A/B/C を指定してください: {grade}")
+
+        with self.connect() as conn:
+            insp = self._assert_inspection_editable(conn, inspection_id)
+            ai_grade = insp["ai_grade"]
+            reason = (grade_reason or "").strip() or None
+            if ai_grade and ai_grade != grade and not reason:
+                raise DomainRuleError(
+                    "R_GRADE_REASON_REQUIRED",
+                    f"AI判定等級（{ai_grade}）から変更する場合は「直した理由」の入力が必須です。",
+                    400,
+                )
+
+            now = utc_now_iso()
+            conn.execute(
+                "UPDATE inspections SET verified_grade = ?, grade_reason = ? WHERE id = ?",
+                (grade, reason, inspection_id),
+            )
+            self._record_item(
+                conn, inspection_id, "APPEARANCE", SOURCE_MANUAL, RESULT_PASS,
+                f"等級 {grade}（AI判定: {ai_grade or '未判定'}）", reason, staff_id, now,
+            )
+            conn.execute(
+                """
+                UPDATE station_connections
+                SET current_stage = 'DECISION', state = 'IN_PROGRESS'
+                WHERE inspection_id = ? AND disconnected_at IS NULL
+                """,
+                (inspection_id,),
+            )
+            self._start_or_switch_stage(conn, insp["device_id"], inspection_id, staff_id, "DECISION")
+            self._log_audit(
+                conn,
+                staff_id,
+                "STAFF",
+                "APPEARANCE_GRADE_CONFIRMED",
+                "inspections",
+                inspection_id,
+                "SUCCESS",
+                f"ai_grade={ai_grade}, verified_grade={grade}, reason={reason}",
+            )
+            return self._get_inspection_bundle(conn, inspection_id)
+
+    def get_photo_by_id(self, photo_id: int) -> dict[str, Any] | None:
+        with self.connect() as conn:
+            row = conn.execute("SELECT * FROM photos WHERE id = ?", (photo_id,)).fetchone()
+            if not row:
+                return None
+            data = dict(row)
+            self._load_defects(conn, [data])
+            return data
+
+    def get_appearance_summary(self, inspection_id: int) -> dict[str, Any]:
+        """PC-10 / PC-21 用：全12スロットの最新画像・採用画像・傷検出一覧・集計を返す。"""
+        with self.connect() as conn:
+            insp = conn.execute("SELECT * FROM inspections WHERE id = ?", (inspection_id,)).fetchone()
+            if not insp:
+                raise DomainRuleError("NOT_FOUND", f"検査ID {inspection_id} が見つかりません。", 404)
+
+            all_photos = [
+                dict(r)
+                for r in conn.execute(
+                    """
+                    SELECT * FROM photos
+                    WHERE inspection_id = ?
+                    ORDER BY slot_no ASC, attempt_no DESC
+                    """,
+                    (inspection_id,),
+                ).fetchall()
+            ]
+            self._load_defects(conn, all_photos)
+
+            # 各スロットで採用中(ACCEPTED)があればそれ、なければ最新試行を現在表示用にする
+            slots: dict[int, dict[str, Any]] = {}
+            for p in all_photos:
+                sn = int(p["slot_no"])
+                if sn not in slots:
+                    slots[sn] = p
+                elif p["quality_status"] == "ACCEPTED" and slots[sn]["quality_status"] != "ACCEPTED":
+                    slots[sn] = p
+
+            active_photos = list(slots.values())
+            accepted_count = sum(1 for p in active_photos if p["quality_status"] == "ACCEPTED")
+            retake_slots = sorted(int(p["slot_no"]) for p in active_photos if p["quality_status"] == "RETAKE_NEEDED")
+
+            defect_counts = {"SCRATCH": 0, "DENT": 0, "CRACK": 0}
+            for p in active_photos:
+                if p["quality_status"] != "ACCEPTED":
+                    continue
+                for d in p.get("defects", []):
+                    dt = str(d["defect_type"]).upper()
+                    if dt in defect_counts:
+                        defect_counts[dt] += 1
+                    else:
+                        defect_counts["SCRATCH"] += 1
+
+            return {
+                "inspection_id": inspection_id,
+                "model_name": insp["model_name"],
+                "ai_grade": insp["ai_grade"],
+                "verified_grade": insp["verified_grade"],
+                "grade_reason": insp["grade_reason"],
+                "captured_count": len(active_photos),
+                "accepted_count": accepted_count,
+                "retake_slots": retake_slots,
+                "defect_counts": defect_counts,
+                "total_defects": sum(defect_counts.values()),
+                "has_crack": defect_counts["CRACK"] > 0,
+                "slots": slots,
+            }
+
+    # ------------------------------------------------------------------ PC-11 / PC-12: 総合判定・在庫登録 (E009, E011, E017, R03, R04, R08, R09)
+    def get_decision_summary(self, inspection_id: int) -> dict[str, Any]:
+        """PC-11 総合判定画面用のサマリー・未確認項目一覧・既存在庫情報を返す。"""
+        with self.connect() as conn:
+            bundle = self._get_inspection_bundle(conn, inspection_id)
+            insp = bundle["inspection"]
+            eff = bundle["effective_results"]
+
+            case_key = "case_id" if self.database_url else "device_id"
+            inv_row = conn.execute(
+                f"SELECT * FROM inventory WHERE {case_key} = ?", (insp["device_id"],)
+            ).fetchone()
+            checks = ("(SELECT * FROM inspection_results WHERE record_kind='RESTRICTION') AS rc"
+                      if self.database_url else "restriction_checks")
+            rc_row = conn.execute(
+                f"SELECT * FROM {checks} WHERE inspection_id = ? ORDER BY id DESC LIMIT 1",
+                (inspection_id,),
+            ).fetchone()
+
+            photos = [dict(r) for r in conn.execute(
+                "SELECT * FROM photos WHERE inspection_id = ? AND quality_status = 'ACCEPTED'",
+                (inspection_id,),
+            ).fetchall()]
+            self._load_defects(conn, photos)
+            has_crack = any(d["defect_type"] == "CRACK" for p in photos for d in p["defects"])
+
+            # OS判別（未確認項目の対象をOSに合わせる）
+            is_ios = bool(
+                (insp.get("os_version") and "ios" in str(insp["os_version"]).lower())
+                or (insp.get("model_name") and "iphone" in str(insp["model_name"]).lower())
+            )
+
+            # 未確認項目チェック（スライド50・PC-11）
+            required_checks: list[tuple[str, str, str]] = [
+                ("BATTERY", "バッテリー（内部検査）", "PC-07"),
+                ("WIFI", "Wi-Fi（内部検査）", "PC-07"),
+                ("CONNECTOR", "充電端子（内部検査）", "PC-07"),
+                ("DISPLAY_UNIFORMITY", "画面の色むら（動作テスト）", "PC-08"),
+                ("TOUCHSCREEN", "タッチ（動作テスト）", "PC-08"),
+                ("CAMERA_REAR", "カメラ（動作テスト）", "PC-08"),
+                ("SPEAKER", "スピーカー（動作テスト）", "PC-08"),
+                ("MICROPHONE", "マイク（動作テスト）", "PC-08"),
+                ("POWER_BUTTON", "電源ボタン（動作テスト）", "PC-08"),
+                ("VOLUME_BUTTON", "音量ボタン（動作テスト）", "PC-08"),
+                ("VIBRATION", "バイブレーション（動作テスト）", "PC-08"),
+                ("PROXIMITY_SENSOR", "近接センサー（動作テスト）", "PC-08"),
+                ("RECEIVER", "レシーバー（動作テスト）", "PC-08"),
+                ("BLUETOOTH", "Bluetooth（動作テスト）", "PC-08"),
+                ("NFC_TAG", "NFCタグ（NFC・FeliCa）", "PC-09"),
+            ]
+            if not is_ios:
+                required_checks.append(("FELICA", "FeliCa（NFC・FeliCa）", "PC-09"))
+
+            unconfirmed: list[dict[str, str]] = []
+            for code, label, screen_id in required_checks:
+                item = eff.get(code)
+                if not item or item["result"] == RESULT_UNKNOWN:
+                    unconfirmed.append({"item_code": code, "label": label, "screen_id": screen_id})
+
+            if not insp.get("verified_grade"):
+                unconfirmed.append(
+                    {"item_code": "APPEARANCE", "label": "外観の等級確定（外観検査）", "screen_id": "PC-10"}
+                )
+
+            # 仮査定額があれば買取価格の初期候補として返す
+            suggested_buy_yen = None
+            if bundle.get("application") and bundle["application"].get("appraisal_amount_yen") is not None:
+                suggested_buy_yen = int(bundle["application"]["appraisal_amount_yen"])
+
+            return {
+                "inspection_id": inspection_id,
+                "device_id": insp["device_id"],
+                "model_name": insp["model_name"],
+                "capacity_gb": insp["capacity_gb"],
+                "imei": insp["imei"],
+                "battery_pct": insp["battery_pct"],
+                "cycle_count": insp["cycle_count"],
+                "verified_grade": insp["verified_grade"],
+                "ai_grade": insp["ai_grade"],
+                "sim_lock": eff.get("SIM_LOCK"),
+                "has_crack": has_crack,
+                "three_star_status": "PENDING",
+                "restriction_check": dict(rc_row) if rc_row else None,
+                "unconfirmed_items": unconfirmed,
+                "can_register": len(unconfirmed) == 0 and inv_row is None,
+                "suggested_buy_yen": suggested_buy_yen,
+                "inventory": dict(inv_row) if inv_row else None,
+            }
+
+    def register_inventory(
+        self,
+        inspection_id: int,
+        carrier: str,
+        carrier_result: str,
+        buy_amount_yen: int,
+        sell_amount_yen: int,
+        sale_grade: str,
+        staff_id: int = 1,
+    ) -> dict[str, Any]:
+        """PC-11→PC-12: 利用制限照会・在庫・初回履歴を同一トランザクションで保存する（R03/R04/R08/R09）。"""
+        # R08: サーバー側入力検証
+        if buy_amount_yen is None or buy_amount_yen < 0:
+            raise DomainRuleError("R08_INVALID_BUY_AMOUNT", "買取価格は0以上の整数（円）で入力してください。", 400)
+        if sell_amount_yen is None or sell_amount_yen < 0:
+            raise DomainRuleError("R08_INVALID_SELL_AMOUNT", "販売価格は0以上の整数（円）で入力してください。", 400)
+        grade = (sale_grade or "").strip().upper()
+        if grade not in ("A", "B", "C"):
+            raise DomainRuleError("R08_INVALID_SALE_GRADE", "販売等級は A / B / C を選択してください。", 400)
+
+        norm_map = {"○": "CLEAR", "△": "TRIANGLE", "×": "BLOCKED", "-": "NA"}
+        raw_mark = (carrier_result or "").strip()
+        if raw_mark not in norm_map:
+            raise DomainRuleError("R04_INVALID_RESTRICTION", "ネットワーク利用制限の照会結果（○ / △ / × / -）を選択してください。", 400)
+        norm_result = norm_map[raw_mark]
+
+        # 未確認項目がないか確認（スライド50処理フロー⑦）
+        summary = self.get_decision_summary(inspection_id)
+        if summary["inventory"] is not None:
+            raise DomainRuleError("R09_ALREADY_REGISTERED", "この端末はすでに在庫に登録済みです。", 409)
+        if summary["unconfirmed_items"]:
+            labels = "、".join(u["label"] for u in summary["unconfirmed_items"][:3])
+            raise DomainRuleError(
+                "UNCONFIRMED_ITEMS",
+                f"未確認の項目があるため在庫登録できません（{labels} など {len(summary['unconfirmed_items'])}件）。",
+                400,
+            )
+
+        now = utc_now_iso()
+        with self.connect() as conn:
+            insp = self._assert_inspection_editable(conn, inspection_id)
+            device_id = insp["device_id"]
+
+            carrier_name = (carrier or "SIMフリー").strip()
+            if self.database_url:
+                cur_rc = conn.execute("""
+                    INSERT INTO inspection_results
+                        (inspection_id, record_kind, carrier, source, result, carrier_result, recorded_at)
+                    VALUES (?, 'RESTRICTION', ?, 'MANUAL', ?, ?, ?)
+                """, (inspection_id, carrier_name, norm_result, raw_mark, now))
+            else:
+                cur_rc = conn.execute("""
+                    INSERT INTO restriction_checks
+                        (inspection_id, carrier, source, result, carrier_result, checked_by, checked_at)
+                    VALUES (?, ?, 'MANUAL', ?, ?, ?, ?)
+                """, (inspection_id, carrier_name, norm_result, raw_mark, staff_id, now))
+            restriction_check_id = int(cur_rc.lastrowid)
+
+            # 2. 管理番号（先頭ゼロ保持の6桁連番）を採番
+            max_row = conn.execute("SELECT COALESCE(MAX(id), 0) AS max_id FROM inventory").fetchone()
+            next_num = int(max_row["max_id"]) + 1
+            inventory_code = f"{next_num:06d}"
+
+            amounts = (restriction_check_id, inventory_code, int(buy_amount_yen), int(sell_amount_yen), grade)
+            if self.database_url:
+                cur_inv = conn.execute("""
+                    INSERT INTO inventory
+                        (case_id, restriction_check_id, inventory_code, buy_amount_yen, sell_amount_yen,
+                         sale_grade, three_star_status, status, decided_at, registered_at)
+                    VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 'INSPECTED', ?, ?)
+                """, (device_id, *amounts, now, now))
+            else:
+                cur_inv = conn.execute("""
+                    INSERT INTO inventory
+                        (device_id, inspection_id, restriction_check_id, inventory_code, buy_amount_yen,
+                         sell_amount_yen, sale_grade, three_star_status, status, decided_by, decided_at, registered_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING', 'INSPECTED', ?, ?, ?)
+                """, (device_id, inspection_id, *amounts, staff_id, now, now))
+            inventory_id = int(cur_inv.lastrowid)
+
+            # 5. 検査完了・接続状態更新・作業時間終了・監査ログ記録
+            conn.execute("UPDATE inspections SET completed_at = ? WHERE id = ?", (now, inspection_id))
+            conn.execute(
+                """
+                UPDATE station_connections
+                SET state = 'COMPLETED', current_stage = 'DECISION'
+                WHERE inspection_id = ? AND disconnected_at IS NULL
+                """,
+                (inspection_id,),
+            )
+            detail = f"inventory_code={inventory_code}, inspection_id={inspection_id}, sale_grade={grade}"
+            if self.database_url:
+                conn.execute("""
+                    UPDATE work_events SET finished_at = ?
+                    WHERE case_id = ? AND event_type = 'STAGE' AND finished_at IS NULL
+                """, (now, device_id))
+                # 11テーブル版では監査ログが在庫変更履歴を兼ねる。
+                conn.execute("""
+                    INSERT INTO audit_logs
+                        (actor_id, actor_type, action_code, target_type, target_id, outcome,
+                         occurred_at, detail, old_status, new_status)
+                    VALUES (?, 'STAFF', 'INVENTORY_REGISTERED', 'inventory', ?, 'SUCCESS', ?, ?, NULL, 'INSPECTED')
+                """, (staff_id, inventory_id, now, detail))
+                events_sql = """
+                    SELECT id, target_id AS inventory_id, old_status, new_status, actor_id, occurred_at
+                    FROM audit_logs WHERE target_type = 'inventory' AND target_id = ? AND new_status IS NOT NULL
+                    ORDER BY id
+                """
+            else:
+                conn.execute(
+                    "UPDATE stage_runs SET finished_at = ? WHERE device_id = ? AND finished_at IS NULL",
+                    (now, device_id),
+                )
+                conn.execute("""
+                    INSERT INTO inventory_events (inventory_id, old_status, new_status, actor_id, occurred_at)
+                    VALUES (?, NULL, 'INSPECTED', ?, ?)
+                """, (inventory_id, staff_id, now))
+                self._log_audit(conn, staff_id, "STAFF", "INVENTORY_REGISTERED", "inventory", inventory_id, "SUCCESS", detail)
+                events_sql = "SELECT * FROM inventory_events WHERE inventory_id = ? ORDER BY id"
+
+            inv_row = dict(conn.execute("SELECT * FROM inventory WHERE id = ?", (inventory_id,)).fetchone())
+            ev_rows = [dict(r) for r in conn.execute(events_sql, (inventory_id,)).fetchall()]
+            return {"inventory": inv_row, "inventory_events": ev_rows}
 
     @staticmethod
     def _resolve_effective_results(raw_results: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

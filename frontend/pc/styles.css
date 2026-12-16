@@ -801,3 +801,231 @@ textarea {
 .hidden {
   display: none !important;
 }
+
+/* ==================== PC-10 / PC-21 外観検査 ==================== */
+.vision-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .vision-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.slot-matrix {
+  display: grid;
+  grid-template-columns: 96px repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.slot-col-head {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.slot-row-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.slot-tile {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-sub);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 2px;
+}
+
+.slot-tile:hover {
+  border-color: var(--primary);
+}
+
+.slot-tile.selected {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-border);
+}
+
+.slot-tile.retake {
+  border: 2px dashed #b71c1c;
+  background: var(--ng-bg);
+  color: var(--ng-text);
+  font-weight: 700;
+}
+
+.slot-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slot-defect-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: #b71c1c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+
+.grade-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.grade-box {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-stage {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.preview-stage.large {
+  min-height: 480px;
+}
+
+.preview-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.preview-wrap img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  height: auto;
+}
+
+.preview-stage.large .preview-wrap img {
+  max-height: 540px;
+}
+
+.defect-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.defect-box {
+  position: absolute;
+  border: 2px dashed #b71c1c;
+  background: rgba(183, 28, 28, 0.12);
+}
+
+.defect-box.dent {
+  border-color: #b45309;
+  background: rgba(180, 83, 9, 0.14);
+}
+
+.defect-box.crack {
+  border-style: solid;
+  border-color: #991b1b;
+  background: rgba(153, 27, 27, 0.22);
+}
+
+.defect-tag {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  background: #1b365d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/* ==================== PC-11 / PC-12 総合判定・完了 ==================== */
+.unconfirmed-box {
+  border: 2px dashed #b45309;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.inventory-code-box {
+  display: inline-block;
+  min-width: 240px;
+  padding: 18px 32px;
+  margin: 14px 0 10px;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--primary);
+  font-family: Consolas, monospace;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 6px;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  background: #ffffff;
+}
+
+input[type="number"]:focus {
+  outline: 2px solid var(--primary-border);
+  border-color: var(--primary);
+}
+

@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .android.db import AndroidInspectionDB
 from .android.router import create_android_router
+from .vision.router import create_vision_router
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_PC_DIR = REPO_ROOT / "frontend" / "pc"
@@ -17,7 +18,7 @@ FRONTEND_WEB_TEST_DIR = REPO_ROOT / "frontend" / "web-test"
 
 app = FastAPI(
     title="中古スマートフォン検査・査定システム API",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -28,13 +29,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Android内部検査ルーターを登録
-app.include_router(create_android_router())
+# 共通DBインスタンスを内部検査・外観検査ルーターで共有
+_shared_db = AndroidInspectionDB()
+app.include_router(create_android_router(db=_shared_db))
+app.include_router(create_vision_router(db=_shared_db))
 
 # デモの検査データはサーバープロセス単位で分離し、XAMPPには書き込まない。
 demo_dir = TemporaryDirectory(prefix="pc-inspection-demo-")
 demo_db = AndroidInspectionDB(Path(demo_dir.name) / "demo.sqlite3")
 app.include_router(create_android_router(db=demo_db, demo=True), prefix="/demo")
+app.include_router(
+    create_vision_router(db=demo_db, storage_dir=Path(demo_dir.name) / "photos", demo=True),
+    prefix="/demo",
+)
 
 
 @app.get("/health")

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>管理者ログイン | 中古スマホ検品システム</title>
-  <link rel="stylesheet" href="./styles.css?v=pc01-1" />
+  <link rel="stylesheet" href="./styles.css?v=pc01-2" />
 </head>
 <body>
   <!-- PC-01: 初期表示ではログイン画面だけを表示する -->
@@ -31,7 +31,7 @@
     <aside class="sidebar">
       <div class="brand">
         検品システム
-        <small>Android内部検査モジュール</small>
+        <small>内部検査（Android / iPhone）</small>
       </div>
       <ul class="nav-list">
         <li><button type="button" class="nav-item nav-button active" id="nav-home" aria-current="page">ホーム</button></li>
@@ -61,9 +61,9 @@
         <span class="step-arrow">▶</span>
         <button class="step-pill" data-screen="PC-09">NFC</button>
         <span class="step-arrow">▶</span>
-        <button class="step-pill disabled" title="外観検査担当（PC-10）">外観</button>
+        <button class="step-pill" data-screen="PC-10">外観</button>
         <span class="step-arrow">▶</span>
-        <button class="step-pill disabled" title="判定・在庫登録担当（PC-11）">判定</button>
+        <button class="step-pill" data-screen="PC-11">判定</button>
         <span class="screen-badge" id="screen-badge">PC-03</span>
       </header>
 
@@ -221,9 +221,10 @@
           <div class="page-header">
             <h1 class="page-title">検査台（つないだ端末の一覧）</h1>
             <div class="btn-row">
-              <button class="btn btn-primary" id="btn-scan-usb">USB端末を再スキャン（ADB）</button>
-              <button class="btn" id="btn-add-demo-ok">デモ端末追加（Pixel 8・正常）</button>
-              <button class="btn" id="btn-add-demo-lock">デモ端末追加（Galaxy S23・ロックあり）</button>
+              <button class="btn btn-primary" id="btn-scan-usb">USB端末を再スキャン（Android / iPhone）</button>
+              <button class="btn" id="btn-add-demo-ok">デモAndroid追加（Pixel 8）</button>
+              <button class="btn" id="btn-add-demo-ios">デモiPhone追加（iPhone 13）</button>
+              <button class="btn" id="btn-add-demo-lock">デモロック端末追加（Galaxy S23）</button>
             </div>
           </div>
 
@@ -245,7 +246,7 @@
             </table>
           </div>
           <p class="muted">
-            ※ Android端末は「開発者向けオプション」でUSBデバッグを有効にしてPCに接続してください。複数台同時接続に対応しています。
+            ※ Androidは「USBデバッグを有効化」、iPhoneは画面ロック解除後に「このコンピュータを信頼」をタップして接続してください。OSを自動判別し、同じ手順で複数台同時に検査できます。
           </p>
         </section>
 
@@ -440,7 +441,7 @@
           <div class="page-header">
             <h1 class="page-title">内部検査（端末情報・セキュリティ）</h1>
             <div class="btn-row">
-              <button class="btn btn-primary" id="btn-run-internal-scan">ADB＋検査アプリで自動取得</button>
+              <button class="btn btn-primary" id="btn-run-internal-scan">自動取得を実行</button>
               <button class="btn" id="btn-goto-function-test">次へ（動作テスト）</button>
             </div>
           </div>
@@ -471,7 +472,7 @@
             </div>
 
             <div class="card">
-              <h3>自動テスト（Android 11項目）</h3>
+              <h3 id="int-autotest-title">自動テスト</h3>
               <table class="kv-table">
                 <tbody id="int-autotest-body">
                   <tr><td colspan="2" class="muted">「自動取得」を押してください</td></tr>
@@ -582,13 +583,262 @@
             </div>
           </div>
         </section>
+
+        <!-- ==================== PC-10: 外観検査（撮影・自動判定・確定） ==================== -->
+        <section id="screen-PC-10" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">外観検査（撮影・自動判定・確定）</h1>
+            <div class="btn-row">
+              <span class="badge badge-info" id="vision-engine-badge">判定エンジン確認中...</span>
+              <button class="btn btn-sm" id="btn-vision-reanalyze">採用画像を再解析</button>
+              <button class="btn btn-sm" onclick="showScreen('PC-09')">NFCへ戻る</button>
+            </div>
+          </div>
+
+          <div class="vision-layout">
+            <!-- 左：12枚撮影グリッド・自動判定・確定操作 -->
+            <div>
+              <div class="card">
+                <h3 id="vision-capture-title">撮影（12枚中 0枚）</h3>
+                <div class="slot-matrix" id="vision-slot-matrix"></div>
+
+                <div class="btn-row" style="margin-bottom: 10px;">
+                  <input type="file" id="vision-file-input" accept="image/*" class="hidden" />
+                  <button class="btn btn-primary btn-sm" id="btn-vision-upload">選択枠に写真をアップロード</button>
+                  <button class="btn btn-sm" id="btn-vision-retake-demo">選択枠を撮り直す（デモ）</button>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="btn-vision-demo-b">デモ12枚一括撮影（標準・等級B見本）</button>
+                  <button class="btn btn-sm" id="btn-vision-demo-a">デモ12枚（美品・等級A）</button>
+                  <button class="btn btn-sm" id="btn-vision-demo-c">デモ12枚（割れあり・等級C）</button>
+                </div>
+                <p class="muted" style="margin-top: 8px;">
+                  ※ 暗い・ぶれた写真は自動で「撮り直し」判定になります。枠を選んで写真をアップロードするか、デモ撮影で動作を確認できます。
+                </p>
+              </div>
+
+              <div class="card">
+                <h3>自動判定</h3>
+                <div class="grade-summary-row">
+                  <div class="grade-box" id="vision-ai-grade">-</div>
+                  <div>
+                    <div><strong id="vision-defect-summary">見つけた箇所：0（傷 0・へこみ 0）</strong></div>
+                    <div id="vision-crack-summary">割れ：なし</div>
+                    <div class="muted" id="vision-grade-reason-text" style="margin-top: 4px;">写真を撮影・取り込みすると自動で判定されます。</div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 12px;">
+                  <div>
+                    <label><strong>確定する等級</strong></label>
+                    <select id="vision-verified-grade">
+                      <option value="A">A（目立つ傷なし・美品）</option>
+                      <option value="B" selected>B（軽微な傷・使用感あり）</option>
+                      <option value="C">C（目立つ傷・へこみあり）</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label><strong>直した理由（AI等級を変更する場合は必須）</strong></label>
+                    <input type="text" id="vision-grade-reason" placeholder="例：画面下部の擦れが目視で軽微だったため" />
+                  </div>
+                </div>
+
+                <div class="btn-row" style="justify-content: flex-end;">
+                  <button class="btn" id="btn-vision-retake-btn">撮り直す</button>
+                  <button class="btn btn-primary" id="btn-vision-confirm-grade">等級を確定する</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右：選択面のプレビューと傷バウンディングボックス -->
+            <div class="card">
+              <h3 id="vision-preview-title">前面（横からの低い光）</h3>
+              <div class="preview-stage" id="vision-preview-stage">
+                <div class="muted">スロットを選択して写真をアップロード、またはデモ撮影してください。</div>
+              </div>
+              <div class="btn-row" style="justify-content: space-between;">
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="btn-vision-toggle-boxes">傷の表示：オン</button>
+                  <button class="btn btn-sm" id="btn-vision-toggle-enhanced">傷強調：オフ</button>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-open-pc21">拡大して見る（PC-21）</button>
+              </div>
+              <div class="muted" id="vision-selected-photo-meta" style="margin-top: 8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-21: 外観写真の拡大 ==================== -->
+        <section id="screen-PC-21" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title" id="pc21-title">外観写真の拡大</h1>
+            <button class="btn" onclick="showScreen('PC-10')">閉じる（PC-10へ戻る）</button>
+          </div>
+
+          <div class="card">
+            <div class="btn-row" style="margin-bottom: 14px;">
+              <div style="min-width: 150px;">
+                <label class="muted"><strong>面</strong></label>
+                <select id="pc21-face-select">
+                  <option value="0">前面</option>
+                  <option value="1">背面</option>
+                  <option value="2">上</option>
+                  <option value="3">下</option>
+                  <option value="4">左</option>
+                  <option value="5">右</option>
+                </select>
+              </div>
+              <div style="min-width: 180px;">
+                <label class="muted"><strong>照明</strong></label>
+                <select id="pc21-light-select">
+                  <option value="0">上からの光</option>
+                  <option value="1">横からの低い光</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="preview-stage large" id="pc21-preview-stage">
+              <div class="muted">この枠にはまだ写真がありません。</div>
+            </div>
+
+            <div class="btn-row" style="justify-content: space-between;">
+              <div class="btn-row">
+                <button class="btn" id="btn-pc21-prev">前の写真</button>
+                <button class="btn" id="btn-pc21-next">次の写真</button>
+                <button class="btn" id="btn-pc21-toggle-boxes">傷の表示：オン</button>
+                <button class="btn" id="btn-pc21-toggle-enhanced">傷強調：オフ</button>
+              </div>
+              <button class="btn btn-primary" onclick="showScreen('PC-10')">閉じる</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-11: 総合判定・在庫登録 ==================== -->
+        <section id="screen-PC-11" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">総合判定・在庫登録</h1>
+            <button class="btn" onclick="showScreen('PC-10')">外観検査に戻る</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>判定基準</h3>
+              <table class="kv-table">
+                <tbody>
+                  <tr><th>ネットワーク利用制限</th><td id="dec-restriction">右で入力</td></tr>
+                  <tr><th>SIMロック</th><td id="dec-simlock">-</td></tr>
+                  <tr><th>割れ・欠け</th><td id="dec-crack">-</td></tr>
+                  <tr><th>バッテリー</th><td id="dec-battery">-</td></tr>
+                  <tr><th>機能</th><td id="dec-functions">-</td></tr>
+                  <tr><th>三つ星</th><td id="dec-threestar"><span class="badge badge-warn">判定待ち (PENDING)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3>等級と買取・販売価格（R08 必須項目）</h3>
+              <div style="margin-bottom: 12px;">
+                <span class="muted">外観の等級：</span>
+                <strong id="dec-appearance-grade" style="font-size: 18px; color: var(--primary); margin-left: 6px;">-</strong>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 12px;">
+                <div>
+                  <label><strong>通信事業者</strong></label>
+                  <select id="dec-carrier">
+                    <option value="SIMフリー">SIMフリー</option>
+                    <option value="docomo">docomo</option>
+                    <option value="au">au</option>
+                    <option value="SoftBank">SoftBank</option>
+                    <option value="楽天モバイル">楽天モバイル</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>ネットワーク利用制限（照会の結果）</strong></label>
+                  <select id="dec-carrier-result">
+                    <option value="○">○（制限なし）</option>
+                    <option value="△">△（残債あり）</option>
+                    <option value="×">×（利用制限あり）</option>
+                    <option value="-">-（対象外／SIMフリー）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 12px;">
+                <div>
+                  <label><strong>買取価格（円・必須）</strong></label>
+                  <input type="number" id="dec-buy-yen" min="0" step="100" placeholder="例：18000" />
+                </div>
+                <div>
+                  <label><strong>販売価格（円・必須）</strong></label>
+                  <input type="number" id="dec-sell-yen" min="0" step="100" placeholder="例：29800" />
+                </div>
+              </div>
+
+              <div style="margin-bottom: 8px; max-width: 260px;">
+                <label><strong>販売等級（必須・外観等級と区別保存）</strong></label>
+                <select id="dec-sale-grade">
+                  <option value="A">A</option>
+                  <option value="B" selected>B</option>
+                  <option value="C">C</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 未確認項目の警告枠（資料PC-11点線ボックス準拠） -->
+          <div id="dec-unconfirmed-box" class="unconfirmed-box hidden">
+            <div>
+              <strong>未確認の項目があるため登録できません：</strong>
+              <span id="dec-unconfirmed-text"></span>
+            </div>
+            <div class="btn-row" id="dec-unconfirmed-actions"></div>
+          </div>
+
+          <div class="card">
+            <div class="btn-row" style="justify-content: flex-end;">
+              <button class="btn" id="btn-dec-refresh">最新状態を再確認</button>
+              <button class="btn btn-primary" id="btn-register-inventory">在庫に登録する</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PC-12: 登録の完了（管理番号） ==================== -->
+        <section id="screen-PC-12" class="screen hidden">
+          <div class="page-header">
+            <h1 class="page-title">登録の完了（管理番号）</h1>
+          </div>
+
+          <div class="card">
+            <div class="status-box">
+              <h2 style="margin-top: 0; color: var(--primary);">在庫に登録しました</h2>
+              <div class="muted">管理番号</div>
+              <div class="inventory-code-box" id="done-inventory-code">000001</div>
+              <p class="muted">この番号をラベルに書いて、端末に貼る</p>
+
+              <table class="kv-table" style="max-width: 520px; margin: 20px auto; text-align: left; background: #ffffff;">
+                <tbody>
+                  <tr><th>機種</th><td id="done-model">-</td></tr>
+                  <tr><th>IMEI</th><td id="done-imei">-</td></tr>
+                  <tr><th>販売等級</th><td id="done-sale-grade">-</td></tr>
+                  <tr><th>買取価格 / 販売価格</th><td id="done-prices">-</td></tr>
+                  <tr><th>ステータス / 三つ星</th><td id="done-status">検査済 (INSPECTED) ／ 判定待ち (PENDING)</td></tr>
+                </tbody>
+              </table>
+
+              <div class="btn-row" style="justify-content: center; margin-top: 18px;">
+                <button class="btn btn-primary" onclick="showScreen('PC-03')">検査台に戻る</button>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
 
-  <script src="./app.js?v=pc01-1"></script>
+  <script src="./app.js?v=pc01-2"></script>
   <script src="./inventory.js?v=pc15-1"></script>
   <script src="./work-time.js?v=pc15-1"></script>
-  <script src="./users.js?v=pc01-1"></script>
+  <script src="./users.js?v=pc01-2"></script>
 </body>
 </html>

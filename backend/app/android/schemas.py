@@ -27,6 +27,22 @@ class DemoDeviceRequest(BaseModel):
     cycle_count: int = Field(default=185, ge=0)
 
 
+class DemoIosDeviceRequest(BaseModel):
+    product_type: str = Field(default="iPhone14,5")
+    model_name: str = Field(default="iPhone 13", max_length=100)
+    capacity_gb: int = Field(default=128)
+    imei: str = Field(default="356789012345678", max_length=15)
+    os_version: str = Field(default="iOS 17.5")
+    battery_pct: int = Field(default=87, ge=0, le=100)
+    cycle_count: int = Field(default=412, ge=0)
+    has_passcode: bool = Field(default=False)
+    has_mdm: bool = Field(default=False)
+    is_supervised: bool = Field(default=False)
+    has_jailbreak: bool = Field(default=False)
+    region_info: str = Field(default="J/A")
+    sim_ready: bool = Field(default=True)
+
+
 class ReceptionCreateRequest(BaseModel):
     connection_id: int
     application_id: int | None = None
@@ -117,4 +133,13 @@ class FelicaReadRequest(BaseModel):
 class FelicaWipeRequest(BaseModel):
     result: str = "SUCCESS"
     note: str | None = None
+    staff_id: int = 1
+
+
+class InventoryRegisterRequest(BaseModel):
+    carrier: str = Field(default="SIMフリー", min_length=1, max_length=50)
+    carrier_result: str = Field(min_length=1, max_length=10)
+    buy_amount_yen: int = Field(ge=0)
+    sell_amount_yen: int = Field(ge=0)
+    sale_grade: str = Field(min_length=1, max_length=1)
     staff_id: int = 1

@@ -1,7 +1,8 @@
-"""Android内部検査フロー用 FastAPI ルーター。
+"""内部検査フロー用 FastAPI ルーター（Android / iPhone 統合対応）。
 
 PC-03（検査台）〜 PC-09（NFC・FeliCa）、PC-18（初期化）、および端末側Web検査（WP-01〜WP-05）
-のAPIを提供する。
+のAPIを提供する。接続端末のOSを自動判別し、Android は ADB + Kotlin検査アプリ、
+iPhone は pymobiledevice3（諏訪さん実装）で共通手順のまま検査できる。
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from ..ios.ios_client import IosClient
 from .adb_client import AdbClient
 from .constants import (
     ANDROID_INSPECTION_ITEMS,
@@ -32,9 +34,11 @@ from .users import create_users_router
 from .schemas import (
     CompanionAppPayload,
     DemoDeviceRequest,
+    DemoIosDeviceRequest,
     FelicaReadRequest,
     FelicaWipeRequest,
     InternalScanRequest,
+    InventoryRegisterRequest,
     InventorySearch,
     LinkApplicationRequest,
     LockRouteRequest,
@@ -59,24 +63,81 @@ def _lan_ip() -> str:
         return "127.0.0.1"
 
 
+def _detect_os_type(
+    serial_number: str | None = None,
+    model_name: str | None = None,
+    os_version: str | None = None,
+    ios_client: IosClient | None = None,
+) -> str:
+    """接続情報・端末情報から OS（ios / android）を自動判別する。"""
+    sn = serial_number or ""
+    if ios_client and (ios_client.is_demo(sn) or sn in ios_client._serial_to_udid):
+        return "ios"
+    if sn.startswith("DEMO-IOS-"):
+        return "ios"
+    if os_version and "ios" in str(os_version).lower():
+        return "ios"
+    if model_name and any(k in str(model_name).lower() for k in ("iphone", "ipad")):
+        return "ios"
+    return "android"
+
+
+def _attach_os_to_connections(connections: list[dict[str, Any]], ios_client: IosClient) -> list[dict[str, Any]]:
+    enriched: list[dict[str, Any]] = []
+    for c in connections:
+        item = dict(c)
+        item["os_type"] = _detect_os_type(
+            item.get("serial_number"),
+            item.get("model_name"),
+            item.get("os_version"),
+            ios_client=ios_client,
+        )
+        enriched.append(item)
+    return enriched
+
+
+def _attach_os_to_bundle(bundle: dict[str, Any], ios_client: IosClient) -> dict[str, Any]:
+    insp = bundle.get("inspection") or {}
+    bundle["os_type"] = _detect_os_type(
+        insp.get("serial_number"),
+        insp.get("model_name"),
+        insp.get("os_version"),
+        ios_client=ios_client,
+    )
+    return bundle
+
+
 def create_android_router(
     db: AndroidInspectionDB | None = None,
     adb: AdbClient | None = None,
+    ios: IosClient | None = None,
     *,
     demo: bool = False,
 ) -> APIRouter:
     if demo and (db is None or db.database_url):
         raise ValueError("デモ専用のSQLiteデータベースが必要です。")
-    router = APIRouter(prefix="/api/android", tags=["android"])
+    router = APIRouter(prefix="/api/android", tags=["inspection"])
     _db = db or AndroidInspectionDB()
     _adb = adb or AdbClient()
+    _ios = ios or IosClient()
     if demo:
         _adb.adb_path = None
+        _ios.exe_path = None
     else:
         router.include_router(create_users_router(_db))
 
     def _handle_domain_error(exc: DomainRuleError) -> HTTPException:
         return HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": exc.message})
+
+    def _list_all_connected() -> list[dict[str, Any]]:
+        detected = []
+        for d in _adb.list_devices():
+            d.setdefault("os_type", "android")
+            detected.append(d)
+        for d in _ios.list_devices():
+            d.setdefault("os_type", "ios")
+            detected.append(d)
+        return detected
 
     @router.get("/home")
     def home():
@@ -97,34 +158,54 @@ def create_android_router(
         return {
             "adb_available": _adb.adb_path is not None,
             "adb_path": _adb.adb_path,
+            "ios_available": _ios.exe_path is not None,
+            "ios_path": _ios.exe_path,
+            "db_backend": "mariadb" if _db.database_url else "sqlite",
             "lan_ip": _lan_ip(),
             "stage_labels": STAGE_LABELS,
             "items": ANDROID_INSPECTION_ITEMS,
             "manual_test_codes": MANUAL_TEST_ITEM_CODES,
         }
 
-    # ------------------------------------------------------------------ PC-03: 検査台
+    # ------------------------------------------------------------------ PC-03: 検査台（Android + iPhone 両対応）
     @router.get("/station/devices")
     def list_station_devices(scan: bool = True, station_code: str = "STATION-01"):
         if scan:
-            detected = _adb.list_devices()
+            detected = _list_all_connected()
             connections = _db.sync_station_connections(detected, station_code=station_code)
         else:
             connections = _db.list_station_connections(station_code=station_code)
-        return {"station_code": station_code, "adb_available": _adb.adb_path is not None, "connections": connections}
+        return {
+            "station_code": station_code,
+            "adb_available": _adb.adb_path is not None,
+            "ios_available": _ios.exe_path is not None,
+            "db_backend": "mariadb" if _db.database_url else "sqlite",
+            "connections": _attach_os_to_connections(connections, _ios),
+        }
 
     @router.post("/station/demo-device")
     def add_demo_device(body: DemoDeviceRequest, station_code: str = "STATION-01"):
         demo = _adb.register_demo_device(body.model_dump())
-        detected = _adb.list_devices()
+        detected = _list_all_connected()
         connections = _db.sync_station_connections(detected, station_code=station_code)
-        return {"added": demo, "connections": connections}
+        return {"added": demo, "connections": _attach_os_to_connections(connections, _ios)}
+
+    @router.post("/station/demo-ios-device")
+    def add_demo_ios_device(body: DemoIosDeviceRequest, station_code: str = "STATION-01"):
+        demo = _ios.register_demo_device(body.model_dump())
+        detected = _list_all_connected()
+        connections = _db.sync_station_connections(detected, station_code=station_code)
+        return {"added": demo, "connections": _attach_os_to_connections(connections, _ios)}
 
     @router.delete("/station/devices/{connection_id}")
     def disconnect_device(connection_id: int):
         sc = _db.get_station_connection(connection_id)
-        if sc and sc.get("serial_number") in _adb._demo_devices:
-            _adb._demo_devices.pop(sc["serial_number"], None)
+        if sc:
+            sn = sc.get("serial_number")
+            if sn in _adb._demo_devices:
+                _adb._demo_devices.pop(sn, None)
+            if sn in _ios._demo_devices:
+                _ios._demo_devices.pop(sn, None)
         _db.disconnect_station_connection(connection_id)
         return {"ok": True}
 
@@ -139,26 +220,33 @@ def create_android_router(
         sc = _db.get_station_connection(body.connection_id)
         if not sc:
             raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "接続端末が見つかりません。"})
+        os_type = _detect_os_type(sc.get("serial_number"), sc.get("model_name"), None, ios_client=_ios)
         info = None
         if sc.get("serial_number"):
             try:
-                info = _adb.get_basic_info(sc["serial_number"])
+                if os_type == "ios":
+                    info = _ios.get_basic_info(sc["serial_number"])
+                else:
+                    info = _adb.get_basic_info(sc["serial_number"])
+                    info["os_type"] = "android"
             except Exception:
-                info = None
+                info = {"os_type": os_type}
         try:
-            return _db.create_reception(
+            bundle = _db.create_reception(
                 connection_id=body.connection_id,
                 staff_id=body.staff_id,
                 application_id=body.application_id,
                 device_info=info,
             )
+            return _attach_os_to_bundle(bundle, _ios)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
     @router.post("/devices/{device_id}/link-application")
     def link_application(device_id: int, body: LinkApplicationRequest):
         try:
-            return _db.link_application_to_device(device_id, body.application_id, body.staff_id)
+            bundle = _db.link_application_to_device(device_id, body.application_id, body.staff_id)
+            return _attach_os_to_bundle(bundle, _ios)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -166,7 +254,8 @@ def create_android_router(
     @router.get("/inspections/{inspection_id}")
     def get_inspection(inspection_id: int):
         try:
-            return _db.get_inspection_bundle(inspection_id)
+            bundle = _db.get_inspection_bundle(inspection_id)
+            return _attach_os_to_bundle(bundle, _ios)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -177,36 +266,56 @@ def create_android_router(
             bundle = _db.get_inspection_bundle(inspection_id)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
-        serial = bundle["inspection"].get("serial_number")
+        insp = bundle["inspection"]
+        serial = insp.get("serial_number")
         if not serial:
             raise HTTPException(status_code=400, detail={"code": "NO_SERIAL", "message": "端末シリアルが未取得です。"})
-        lock_status = _adb.check_locks(serial)
-        # ロック確認結果を自動検査項目としても記録
-        _db.record_inspection_results(
-            inspection_id=inspection_id,
-            items=[
-                {
-                    "item_code": "ACTIVATION_LOCK",
-                    "result": RESULT_FAIL if lock_status["google_account_locked"] else RESULT_PASS,
-                    "value_text": "オン" if lock_status["google_account_locked"] else "オフ",
-                    "note": ", ".join(lock_status["google_accounts"]) or "Googleアカウント連携なし",
-                },
-                {
-                    "item_code": "MDM",
-                    "result": RESULT_FAIL if lock_status["mdm_enrolled"] else RESULT_PASS,
-                    "value_text": "あり" if lock_status["mdm_enrolled"] else "なし",
-                    "note": lock_status["mdm_detail"] or "MDMなし",
-                },
-            ],
-            source=SOURCE_AUTO,
-            recorded_by=bundle["inspection"]["inspector_id"],
-        )
-        return {"lock_status": lock_status, "bundle": _db.get_inspection_bundle(inspection_id)}
+
+        os_type = _detect_os_type(serial, insp.get("model_name"), insp.get("os_version"), ios_client=_ios)
+        if os_type == "ios":
+            lock_status = _ios.check_locks(serial)
+            _db.record_inspection_results(
+                inspection_id=inspection_id,
+                items=[
+                    {
+                        "item_code": "MDM",
+                        "result": RESULT_FAIL if lock_status["mdm_enrolled"] else RESULT_PASS,
+                        "value_text": lock_status["mdm_detail"] or "なし",
+                        "note": "pymobiledevice3 profile / supervised",
+                    }
+                ],
+                source=SOURCE_AUTO,
+                recorded_by=insp["inspector_id"],
+            )
+        else:
+            lock_status = _adb.check_locks(serial)
+            lock_status["os_type"] = "android"
+            _db.record_inspection_results(
+                inspection_id=inspection_id,
+                items=[
+                    {
+                        "item_code": "ACTIVATION_LOCK",
+                        "result": RESULT_FAIL if lock_status["google_account_locked"] else RESULT_PASS,
+                        "value_text": "オン" if lock_status["google_account_locked"] else "オフ",
+                        "note": ", ".join(lock_status["google_accounts"]) or "Googleアカウント連携なし",
+                    },
+                    {
+                        "item_code": "MDM",
+                        "result": RESULT_FAIL if lock_status["mdm_enrolled"] else RESULT_PASS,
+                        "value_text": "あり" if lock_status["mdm_enrolled"] else "なし",
+                        "note": lock_status["mdm_detail"] or "MDMなし",
+                    },
+                ],
+                source=SOURCE_AUTO,
+                recorded_by=insp["inspector_id"],
+            )
+        return {"lock_status": lock_status, "bundle": _attach_os_to_bundle(_db.get_inspection_bundle(inspection_id), _ios)}
 
     @router.post("/inspections/{inspection_id}/lock-route")
     def set_lock_route(inspection_id: int, body: LockRouteRequest):
         try:
-            return _db.set_lock_route(inspection_id, body.lock_route, body.staff_id)
+            bundle = _db.set_lock_route(inspection_id, body.lock_route, body.staff_id)
+            return _attach_os_to_bundle(bundle, _ios)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -221,7 +330,7 @@ def create_android_router(
                 channel=body.channel,
                 staff_id=body.staff_id,
             )
-            return {"unlock_request": req, "bundle": _db.get_inspection_bundle(inspection_id)}
+            return {"unlock_request": req, "bundle": _attach_os_to_bundle(_db.get_inspection_bundle(inspection_id), _ios)}
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -234,12 +343,21 @@ def create_android_router(
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
-        serial = bundle["inspection"].get("serial_number")
-        exec_res = _adb.factory_reset(
-            serial=serial or "",
-            execute_real_reset=body.execute_real_reset,
-            simulate_failure=body.simulate_failure,
-        )
+        insp = bundle["inspection"]
+        serial = insp.get("serial_number") or ""
+        os_type = _detect_os_type(serial, insp.get("model_name"), insp.get("os_version"), ios_client=_ios)
+        if os_type == "ios":
+            exec_res = _ios.factory_reset(
+                identifier=serial,
+                execute_real_reset=body.execute_real_reset,
+                simulate_failure=body.simulate_failure,
+            )
+        else:
+            exec_res = _adb.factory_reset(
+                serial=serial,
+                execute_real_reset=body.execute_real_reset,
+                simulate_failure=body.simulate_failure,
+            )
         finished = _db.finish_reset_job(
             job_id=job["id"],
             status=exec_res["status"],
@@ -247,9 +365,9 @@ def create_android_router(
             error_code=exec_res.get("error_code"),
             note=exec_res.get("note"),
         )
-        return {"reset_job": finished, "bundle": _db.get_inspection_bundle(inspection_id)}
+        return {"reset_job": finished, "bundle": _attach_os_to_bundle(_db.get_inspection_bundle(inspection_id), _ios)}
 
-    # ------------------------------------------------------------------ PC-07: 内部検査（ADB + Kotlin検査アプリ）
+    # ------------------------------------------------------------------ PC-07: 内部検査（Android: ADB / iPhone: pymobiledevice3）
     @router.post("/inspections/{inspection_id}/internal-scan")
     def run_internal_scan(inspection_id: int, body: InternalScanRequest, request: Request):
         try:
@@ -257,29 +375,32 @@ def create_android_router(
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
-        serial = bundle["inspection"].get("serial_number")
+        insp = bundle["inspection"]
+        serial = insp.get("serial_number")
         if not serial:
             raise HTTPException(status_code=400, detail={"code": "NO_SERIAL", "message": "端末シリアルが未取得です。"})
 
-        prefix = "/demo" if demo else ""
-        callback_url = f"http://127.0.0.1:{request.url.port or 8000}{prefix}/api/android/inspections/{inspection_id}/app-result"
-        scan_result = _adb.run_internal_auto_scan(
-            serial=serial,
-            inspection_id=inspection_id,
-            run_companion_app=body.run_companion_app,
-            callback_url=callback_url,
-        )
+        os_type = _detect_os_type(serial, insp.get("model_name"), insp.get("os_version"), ios_client=_ios)
+        if os_type == "ios":
+            scan_result = _ios.run_internal_auto_scan(serial)
+        else:
+            prefix = "/demo" if demo else ""
+            callback_url = f"http://127.0.0.1:{request.url.port or 8000}{prefix}/api/android/inspections/{inspection_id}/app-result"
+            scan_result = _adb.run_internal_auto_scan(
+                serial=serial,
+                inspection_id=inspection_id,
+                run_companion_app=body.run_companion_app,
+                callback_url=callback_url,
+            )
 
-        # E005 端末情報更新
         _db.update_inspection_device_info(
             inspection_id=inspection_id,
             info=scan_result["device_info"],
             staff_id=body.staff_id,
             advance_stage=STAGE_INTERNAL,
         )
-        # E006 自動テスト結果保存
         items_to_save = list(scan_result["items"])
-        if not scan_result["felica_supported"]:
+        if os_type == "android" and not scan_result.get("felica_supported", True):
             items_to_save.append(
                 {
                     "item_code": "FELICA",
@@ -297,10 +418,11 @@ def create_android_router(
         )
         return {
             "scan": {
-                "felica_supported": scan_result["felica_supported"],
-                "companion_app_used": scan_result["companion_app_used"],
+                "os_type": os_type,
+                "felica_supported": scan_result.get("felica_supported", False),
+                "companion_app_used": scan_result.get("companion_app_used", False),
             },
-            "bundle": updated_bundle,
+            "bundle": _attach_os_to_bundle(updated_bundle, _ios),
         }
 
     @router.post("/inspections/{inspection_id}/app-result")
@@ -358,7 +480,7 @@ def create_android_router(
                 source=SOURCE_AUTO,
                 recorded_by=None,
             )
-            return {"ok": True, "bundle": bundle}
+            return {"ok": True, "bundle": _attach_os_to_bundle(bundle, _ios)}
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -401,7 +523,7 @@ def create_android_router(
                 recorded_by=body.staff_id,
                 stage_code=stage,
             )
-            return {"bundle": bundle}
+            return {"bundle": _attach_os_to_bundle(bundle, _ios)}
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -413,7 +535,35 @@ def create_android_router(
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
-        serial = bundle["inspection"].get("serial_number")
+        insp = bundle["inspection"]
+        serial = insp.get("serial_number")
+        os_type = _detect_os_type(serial, insp.get("model_name"), insp.get("os_version"), ios_client=_ios)
+        if os_type == "ios":
+            updated = _db.record_inspection_results(
+                inspection_id=inspection_id,
+                items=[
+                    {
+                        "item_code": "FELICA",
+                        "result": RESULT_NA,
+                        "value_text": "iPhoneはNFCタグ読み取りで代用",
+                        "note": "Wallet未登録時はFeliCaリーダーに応答しないためNFCで確認",
+                    }
+                ],
+                source=SOURCE_AUTO,
+                recorded_by=body.staff_id,
+                stage_code=STAGE_NFC_FELICA,
+            )
+            return {
+                "felica": {
+                    "ok": True,
+                    "idm": None,
+                    "card_kind": "N/A",
+                    "reader_name": None,
+                    "message": "iPhoneはFeliCaリーダー非対応のため、右側のNFCタグ読み取りで確認してください。",
+                },
+                "bundle": _attach_os_to_bundle(updated, _ios),
+            }
+
         use_demo = demo or body.demo or _adb.is_demo(serial)
         res = read_felica_idm(timeout_seconds=body.timeout_seconds, demo=use_demo)
 
@@ -431,7 +581,7 @@ def create_android_router(
             recorded_by=body.staff_id,
             stage_code=STAGE_NFC_FELICA,
         )
-        return {"felica": res, "bundle": updated}
+        return {"felica": res, "bundle": _attach_os_to_bundle(updated, _ios)}
 
     @router.post("/inspections/{inspection_id}/felica-wipe")
     def record_felica_wipe(inspection_id: int, body: FelicaWipeRequest):
@@ -442,7 +592,7 @@ def create_android_router(
                 staff_id=body.staff_id,
                 note=body.note,
             )
-            return {"bundle": bundle}
+            return {"bundle": _attach_os_to_bundle(bundle, _ios)}
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
 
@@ -452,10 +602,39 @@ def create_android_router(
             bundle = _db.get_inspection_bundle(inspection_id)
         except DomainRuleError as exc:
             raise _handle_domain_error(exc)
-        serial = bundle["inspection"].get("serial_number")
+        insp = bundle["inspection"]
+        serial = insp.get("serial_number")
         if not serial:
             raise HTTPException(status_code=400, detail={"code": "NO_SERIAL", "message": "端末シリアルが未取得です。"})
+        os_type = _detect_os_type(serial, insp.get("model_name"), insp.get("os_version"), ios_client=_ios)
+        if os_type == "ios":
+            return {"ok": True, "message": "iPhoneはUSBデバッグ設定がないため操作不要です。"}
         return _adb.disable_usb_debugging(serial)
+
+    # ------------------------------------------------------------------ PC-11 / PC-12: 総合判定・在庫登録
+    @router.get("/inspections/{inspection_id}/decision-summary")
+    def get_decision_summary(inspection_id: int):
+        try:
+            return _db.get_decision_summary(inspection_id)
+        except DomainRuleError as exc:
+            raise _handle_domain_error(exc)
+
+    @router.post("/inspections/{inspection_id}/register-inventory")
+    def register_inventory(inspection_id: int, body: InventoryRegisterRequest):
+        try:
+            res = _db.register_inventory(
+                inspection_id=inspection_id,
+                carrier=body.carrier,
+                carrier_result=body.carrier_result,
+                buy_amount_yen=body.buy_amount_yen,
+                sell_amount_yen=body.sell_amount_yen,
+                sale_grade=body.sale_grade,
+                staff_id=body.staff_id,
+            )
+            res["bundle"] = _attach_os_to_bundle(_db.get_inspection_bundle(inspection_id), _ios)
+            return res
+        except DomainRuleError as exc:
+            raise _handle_domain_error(exc)
 
     # ------------------------------------------------------------------ WP-01〜WP-05: 端末側 Web検査API
     @router.get("/web-sessions/{token}")

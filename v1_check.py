@@ -23,10 +23,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / 'v1_results.csv'
 RAW_DIR = HERE / 'v1_raw'
-TIMEOUT = 90          # 1つのコマンドを待つ秒数
-TOLERANCE = 3         # 最大容量の合格の目安（設定アプリとの差、ポイント）
+TIMEOUT = 90
+TOLERANCE = 3
 
-# 機種の番号 → 機種名（pymobiledevice3 の irecv_devices.py から写した。新しい機種は足す）
 MODEL_NAMES = {
     'iPhone10,1': 'iPhone 8', 'iPhone10,4': 'iPhone 8', 'iPhone10,2': 'iPhone 8 Plus', 'iPhone10,5': 'iPhone 8 Plus',
     'iPhone10,3': 'iPhone X', 'iPhone10,6': 'iPhone X', 'iPhone11,2': 'iPhone XS', 'iPhone11,4': 'iPhone XS Max',
@@ -44,10 +43,8 @@ MODEL_NAMES = {
     'iPhone19,3': 'iPhone 18 Pro Max', 'iPhone19,7': 'iPhone 18 Pro Max', 'iPhone19,4': 'iPhone Duo',
 }
 
-# 売っている容量（GB）。読み取ったバイト数をいちばん近いものに丸める
 STORAGE_SIZES = [16, 32, 64, 128, 256, 512, 1024, 2048]
 
-# ジェイルブレイクで入るアプリ
 JAILBREAK_APPS = {
     'com.saurik.Cydia': 'Cydia', 'org.coolstar.SileoStore': 'Sileo', 'org.coolstar.sileo': 'Sileo',
     'xyz.willy.Zebra': 'Zebra', 'com.opa334.Dopamine': 'Dopamine', 'com.opa334.TrollStore': 'TrollStore',
@@ -56,13 +53,11 @@ JAILBREAK_APPS = {
 }
 
 
-# ---------------------------------------------------------------- コマンドを呼ぶ
 class CommandError(Exception):
     pass
 
 
 class Runner:
-    """pymobiledevice3 。"""
 
     def __init__(self, raw_dir=None):
         self.exe = shutil.which('pymobiledevice3')
@@ -74,11 +69,11 @@ class Runner:
 
     def run(self, args, udid=None, name=None):
         env = dict(os.environ)
-        env['NO_COLOR'] = '1'                  
-        env['PYTHONIOENCODING'] = 'utf-8'      
+        env['NO_COLOR'] = '1'
+        env['PYTHONIOENCODING'] = 'utf-8'
         env['PYTHONUTF8'] = '1'
         if udid:
-            env['PYMOBILEDEVICE3_UDID'] = udid  
+            env['PYMOBILEDEVICE3_UDID'] = udid
         try:
             p = subprocess.run([self.exe, *args], capture_output=True, env=env, timeout=TIMEOUT, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
@@ -94,7 +89,7 @@ class Runner:
 
 
 def parse_json(text):
-    if text.strip() == 'null':      
+    if text.strip() == 'null':
         return {}
     start = min([i for i in (text.find('{'), text.find('[')) if i >= 0], default=-1)
     if start < 0:
@@ -103,7 +98,6 @@ def parse_json(text):
 
 
 class DemoRunner:
-    """iPhoneなしで動きを見るための見本（iPhone 13 の例）。"""
 
     raw_dir = None
     SAMPLE = {
@@ -112,11 +106,16 @@ class DemoRunner:
         ('lockdown', 'info'): {'ProductType': 'iPhone14,5', 'ProductVersion': '17.5', 'BuildVersion': '21F79',
                                'SerialNumber': 'F2LXDEMO0001', 'InternationalMobileEquipmentIdentity': '356789012345678',
                                'InternationalMobileEquipmentIdentity2': '356789012345686', 'DeviceName': '見本のiPhone',
-                               'ModelNumber': 'MLNG3', 'RegionInfo': 'J/A', 'UniqueDeviceID': '00008110-DEMO'},
+                               'ModelNumber': 'MLNG3', 'RegionInfo': 'J/A', 'UniqueDeviceID': '00008110-DEMO',
+                               'PasswordProtected': False, 'WiFiAddress': 'a0:b1:c2:d3:e4:f5',
+                               'SIMStatus': 'kCTSIMSupportSIMStatusReady',
+                               'SIMTrayStatus': 'kCTSIMSupportSIMTrayInsertedWithSIM'},
         ('lockdown', 'get'): {'TotalDiskCapacity': 128000000000, 'TotalDataCapacity': 110000000000},
         ('diagnostics', 'battery'): {'CycleCount': 412, 'DesignCapacity': 3227, 'NominalChargeCapacity': 2810,
                                      'AppleRawMaxCapacity': 2795, 'CurrentCapacity': 76,
+                                     'ExternalConnected': True, 'IsCharging': True,
                                      'BatteryData': {'MaximumCapacityPercent': 87, 'CycleCount': 412}},
+        ('diagnostics', 'wifi'): {'IOInterfaceName': 'en0', 'IOMACAddress': 'a0:b1:c2:d3:e4:f5'},
         ('profile', 'list'): {'ProfileMetadata': {}, 'ProfileManifest': {}, 'Status': 'Acknowledged'},
         ('profile', 'cloud-configuration'): {'IsSupervised': False},
         ('apps', 'list'): {'com.apple.mobilesafari': {'CFBundleDisplayName': 'Safari'},
@@ -127,9 +126,7 @@ class DemoRunner:
         return json.loads(json.dumps(self.SAMPLE[(args[0], args[1])]))
 
 
-# ---------------------------------------------------------------- 読み取り
 def find_key(d, key):
-    """辞書の中（BatteryData などの下も）から key を探す。"""
     if isinstance(d, dict):
         if key in d and d[key] is not None:
             return d[key]
@@ -158,7 +155,6 @@ def given_gb(text):
 
 
 def battery_candidates(bat):
-    """最大容量（%）の候補。どれが設定アプリと合うかを V1 で確かめる。"""
     c = {}
     pct = find_key(bat, 'MaximumCapacityPercent')
     if pct is not None:
@@ -173,7 +169,6 @@ def battery_candidates(bat):
 
 
 def read_device(runner, udid):
-    """1台分を読む。値と、取れなかった理由を返す。"""
     res, errors = {}, {}
 
     def call(label, args, name):
@@ -222,16 +217,80 @@ def read_device(runner, udid):
     if apps is not None:
         hits = sorted({name for bid, name in JAILBREAK_APPS.items() if bid in apps})
         res['ジェイルブレイク（目安）'] = f'改造用アプリあり：{"、".join(hits)}' if hits else f'改造用アプリなし（アプリ{len(apps)}個を確認）'
+
+    wifi = call('Wi-Fi', ['diagnostics', 'wifi'], 'wifi')
+
+    auto = {}
+    auto['パスコード'] = check_passcode(info, errors.get('lockdown info'))
+    auto['技術適格'] = check_region(info)
+    auto['充電端子'] = check_connector(bat, errors.get('バッテリー'))
+    auto['SIM認識'] = check_sim(info)
+    auto['Wi-Fi'] = check_wifi(wifi, info, errors.get('Wi-Fi'))
+    res['_自動判定'] = auto
     return res, errors
 
 
-# ---------------------------------------------------------------- くらべる
+def check_passcode(info, err):
+    if not info and err and re.search(r'passcode|password', err, re.IGNORECASE):
+        return ('ロック中で読めない', 'あり', 'パスコードがわからないと「信頼」できず、USBでは読めない')
+    pp = info.get('PasswordProtected')
+    if pp is None:
+        return (None, '取れない', '')
+    if pp:
+        return ('ロック中', 'あり', '')
+    return ('ロックされていない', '未確認',
+            'パスコードの有無まではわからない。設定 ＞ Face ID（Touch ID）とパスコード で確かめる')
+
+
+def check_region(info):
+    region = info.get('RegionInfo')
+    if not region:
+        return (None, '取れない', '')
+    value = f"{info.get('ModelNumber') or ''}{region}"
+    if region.strip().upper() == 'J/A':
+        return (value, '合格（国内モデル）', '')
+    return (value, '未確認', '国内モデル以外。設定 ＞ 一般 ＞ 法律に基づく情報及び認証 で技適マークを確かめる')
+
+
+def check_connector(bat, err):
+    ext = find_key(bat, 'ExternalConnected')
+    if ext is None:
+        return (None, '取れない', err or '')
+    if ext:
+        charging = find_key(bat, 'IsCharging')
+        return ('USBの給電を認識' + ('（充電中）' if charging else ''), '合格', 'USBで通信もできている')
+    return ('USBの給電を認識していない', '不合格', 'ケーブルを替えても同じなら充電端子の不良を疑う')
+
+
+def check_sim(info):
+    status = info.get('SIMStatus')
+    tray = info.get('SIMTrayStatus')
+    if status is None and tray is None:
+        return (None, '取れない', '')
+    value = '／'.join(str(v) for v in (status, tray) if v is not None)
+    if status and 'Ready' in status:
+        return (value, '合格', '')
+    if (status and 'NotInserted' in status) or (tray and 'NoSIM' in tray):
+        return (value, '未確認', '検査用SIMを入れて読み直す。SIMトレイのない機種（eSIMだけ）は対象外')
+    return (value, '要確認', 'Ready以外の値。SIMの差し直しや、ほかのSIMで確かめる')
+
+
+def check_wifi(wifi, info, err):
+    mac = info.get('WiFiAddress')
+    if wifi:
+        name = find_key(wifi, 'IOInterfaceName') or find_key(wifi, 'BSD Name')
+        value = 'Wi-Fiの部品を認識' + (f'（{name}）' if name else '') + (f'／MAC {mac}' if mac else '')
+        return (value, '合格（部品）', 'つながるかはWeb検査ページの結果がWi-Fiで届いたかで確かめる')
+    if err:
+        return (f'MAC {mac}' if mac else None, '取れない', err)
+    return (f'MAC {mac}' if mac else None, '要確認', 'Wi-Fiの部品の情報が返ってこなかった')
+
+
 def normalize(s):
     return re.sub(r'[\s()（）第世代]', '', str(s)).lower()
 
 
 def judge(item, read, given, res):
-    """読んだ値と設定アプリの値をくらべる。戻り値：（判定, 備考）"""
     if not given:
         return ('未入力', '')
     if read is None:
@@ -267,6 +326,8 @@ def judge(item, read, given, res):
 
 ITEMS = ['機種', '容量', 'IMEI', 'シリアル番号', 'OSのバージョン', 'バッテリー最大容量', '充放電回数']
 SECURITY = ['MDM（構成プロファイル）', '監視（Supervised）', 'ジェイルブレイク（目安）']
+AUTO_SECURITY = ['パスコード', '技術適格']
+AUTO_TEST = ['充電端子', 'SIM認識', 'Wi-Fi']
 PROMPTS = {
     '機種': '設定 ＞ 一般 ＞ 情報 の「機種名」',
     '容量': '設定 ＞ 一般 ＞ 情報 の「容量」（例：128）',
@@ -276,6 +337,11 @@ PROMPTS = {
     'バッテリー最大容量': '設定 ＞ バッテリー ＞ バッテリーの状態 の「最大容量」（例：87）',
     '充放電回数': '設定 ＞ 一般 ＞ 情報 の「充放電回数」（出ない機種は空のまま）',
 }
+
+
+def print_auto(item, result):
+    value, verdict, note = result
+    print(f'  {item:<20} {value if value is not None else "× 取れない"}　→ {verdict}' + (f'（{note}）' if note else ''))
 
 
 def check_one(runner, dev, ask, writer, now):
@@ -293,9 +359,15 @@ def check_one(runner, dev, ask, writer, now):
             print(f'  {"IMEI2":<14} {res["IMEI2"]}')
     if res['_最大容量の候補']:
         print('  （最大容量の候補）' + '／'.join(f'{k}={v}%' for k, v in res['_最大容量の候補'].items()))
-    print('\n[セキュリティ（C2）]')
+    auto = res['_自動判定']
+    print('\n[ロック・セキュリティ（B2・C2）]')
     for item in SECURITY:
         print(f'  {item:<20} {res.get(item) if res.get(item) is not None else "× 取れない"}')
+    for item in AUTO_SECURITY:
+        print_auto(item, auto[item])
+    print('\n[自動の動作テスト（C3）]')
+    for item in AUTO_TEST:
+        print_auto(item, auto[item])
     for label, msg in errors.items():
         print(f'  ※ {label} を読めなかった理由：{msg}')
     print(f'\n  取れた項目：{got} / {len(ITEMS)}')
@@ -315,6 +387,10 @@ def check_one(runner, dev, ask, writer, now):
                          given.get(item, ''), verdict, note])
     for item in SECURITY:
         writer.writerow([now, udid, res.get('_端末名') or '', item, res.get(item) or '取れない', '', '', ''])
+    for item in AUTO_SECURITY + AUTO_TEST:
+        value, verdict, note = auto[item]
+        writer.writerow([now, udid, res.get('_端末名') or '', item, value if value is not None else '取れない', '',
+                         verdict, note])
     for label, msg in errors.items():
         writer.writerow([now, udid, res.get('_端末名') or '', f'エラー：{label}', msg, '', '', ''])
     print(f'\n  → V1の目安：7項目すべて取れたか＝{"はい" if got == len(ITEMS) else "いいえ"}'
