@@ -299,6 +299,9 @@ def test_full_ios_inspection_flow(client: SyncAsgiClient):
     fel = client.post(f"/api/android/inspections/{insp_id}/felica-read", json={"demo": True})
     assert fel.status_code == 200
     assert fel.json()["bundle"]["effective_results"]["FELICA"]["result"] == "NA"
+    decision = client.get(f"/api/android/inspections/{insp_id}/decision-summary").json()
+    assert {u["item_code"] for u in decision["unconfirmed_optional_items"]} == {"NFC_TAG"}
+    assert all(u["screen_id"] != "PC-09" for u in decision["unconfirmed_items"])
 
 
 def test_mariadb_schema_file_and_splitter():
@@ -408,8 +411,20 @@ def test_appearance_vision_flow_and_r06(client: SyncAsgiClient):
     assert ok_confirm.json()["bundle"]["effective_results"]["APPEARANCE"]["result"] == "PASS"
 
 
-def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
-    """PC-11 / PC-12: 未確認ブロック・R08価格/販売等級必須・R09在庫/履歴同時登録・R07確定後保護を検証。"""
+@pytest.mark.parametrize(
+    "internal_scan,read_felica,read_nfc",
+    [
+        ("complete", True, True),
+        ("complete", False, False),
+        ("partial", True, False),
+        ("skipped", False, True),
+        ("skipped", False, False),
+    ],
+)
+def test_decision_and_inventory_registration_rules(
+    client: SyncAsgiClient, internal_scan: str, read_felica: bool, read_nfc: bool,
+):
+    """PC-07・09 は任意。PC-08・10 の必須項目、登録履歴、確定後の保護を検証。"""
     conn_id = client.post(
         "/api/android/station/demo-device",
         json={"model_name": "Google Pixel 8", "capacity_gb": 128, "imei": "351234567890123"},
@@ -422,7 +437,10 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
     # 未確認項目が残っている状態では can_register=False で在庫登録拒否
     dec0 = client.get(f"/api/android/inspections/{insp_id}/decision-summary").json()
     assert dec0["can_register"] is False
-    assert len(dec0["unconfirmed_items"]) > 0
+    assert {u["screen_id"] for u in dec0["unconfirmed_items"]} == {"PC-08", "PC-10"}
+    assert {u["item_code"] for u in dec0["unconfirmed_optional_items"]} == {
+        "BATTERY", "WIFI", "CONNECTOR", "NFC_TAG", "FELICA",
+    }
     blocked = client.post(
         f"/api/android/inspections/{insp_id}/register-inventory",
         json={
@@ -436,8 +454,16 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
     assert blocked.status_code == 400
     assert blocked.json()["detail"]["code"] == "UNCONFIRMED_ITEMS"
 
-    # 全工程の必須確認項目を完了させる（内部検査＋Web検査＋手動＋FeliCa＋NFC＋外観確定）
-    client.post(f"/api/android/inspections/{insp_id}/internal-scan", json={"run_companion_app": True})
+    # 自動取得の成功、一部取得不可、内部検査自体のスキップを区別する。
+    if internal_scan == "complete":
+        scan = client.post(f"/api/android/inspections/{insp_id}/internal-scan", json={"run_companion_app": True})
+        assert scan.status_code == 200
+    elif internal_scan == "partial":
+        scan = client.post(
+            f"/api/android/inspections/{insp_id}/app-result",
+            json={"battery_pct": 85, "extra_items": [{"item_code": "WIFI", "result": "UNKNOWN"}]},
+        )
+        assert scan.status_code == 200
     ws_tok = client.post(
         f"/api/android/inspections/{insp_id}/web-sessions", json={"purpose": "DEVICE_TEST"}
     ).json()["session"]["token"]
@@ -449,6 +475,8 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
                 {"item_code": "DISPLAY_UNIFORMITY", "result": "PASS"},
                 {"item_code": "TOUCHSCREEN", "result": "PASS"},
                 {"item_code": "CAMERA_REAR", "result": "PASS"},
+                {"item_code": "SPEAKER", "result": "PASS"},
+                {"item_code": "MICROPHONE", "result": "PASS"},
             ],
         },
     )
@@ -466,14 +494,16 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
             "advance_to_nfc": True,
         },
     )
-    client.post(f"/api/android/inspections/{insp_id}/felica-read", json={"demo": True})
-    nfc_tok = client.post(
-        f"/api/android/inspections/{insp_id}/web-sessions", json={"purpose": "NFC"}
-    ).json()["session"]["token"]
-    client.post(
-        f"/api/android/web-sessions/{nfc_tok}/nfc",
-        json={"submission_key": "nfc-full-01", "tag_id": "1"},
-    )
+    if read_felica:
+        client.post(f"/api/android/inspections/{insp_id}/felica-read", json={"demo": True})
+    if read_nfc:
+        nfc_tok = client.post(
+            f"/api/android/inspections/{insp_id}/web-sessions", json={"purpose": "NFC"}
+        ).json()["session"]["token"]
+        client.post(
+            f"/api/android/web-sessions/{nfc_tok}/nfc",
+            json={"submission_key": "nfc-full-01", "tag_id": "1"},
+        )
     client.post(f"/api/vision/inspections/{insp_id}/demo-capture", json={"scenario": "grade_a"})
     client.post(
         f"/api/vision/inspections/{insp_id}/confirm-grade",
@@ -483,6 +513,16 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
     dec1 = client.get(f"/api/android/inspections/{insp_id}/decision-summary").json()
     assert dec1["can_register"] is True
     assert dec1["unconfirmed_items"] == []
+    expected_missing = {
+        "complete": set(),
+        "partial": {"WIFI", "CONNECTOR"},
+        "skipped": {"BATTERY", "WIFI", "CONNECTOR"},
+    }[internal_scan]
+    if not read_felica:
+        expected_missing.add("FELICA")
+    if not read_nfc:
+        expected_missing.add("NFC_TAG")
+    assert {u["item_code"] for u in dec1["unconfirmed_optional_items"]} == expected_missing
     assert dec1["three_star_status"] == "PENDING"
 
     # R08: 在庫登録（販売等級B、外観等級Aとは別保存、three_star_status=PENDING、初回履歴old=NULL/new=INSPECTED）
@@ -497,6 +537,13 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
         },
     )
     assert reg.status_code == 200
+    results = reg.json()["bundle"]["effective_results"]
+    assert not any(event["target"] == "FELICA" for event in reg.json()["bundle"]["wipe_events"])
+    for code in expected_missing:
+        if internal_scan == "partial" and code == "WIFI":
+            assert results[code]["result"] == "UNKNOWN"
+        else:
+            assert code not in results
     inv = reg.json()["inventory"]
     events = reg.json()["inventory_events"]
     assert inv["inventory_code"] == "000001"

@@ -553,6 +553,7 @@
             </div>
           </div>
 
+          <p class="muted">FeliCaとNFCタグの検査は任意です。読み取りを省略する場合は「次へ」で外観検査に進めます。</p>
           <div class="grid-2">
             <div class="card">
               <h3>FeliCa（Android・おサイフケータイ）</h3>
@@ -743,7 +744,15 @@
                   <tr><th>SIMロック</th><td id="dec-simlock">-</td></tr>
                   <tr><th>割れ・欠け</th><td id="dec-crack">-</td></tr>
                   <tr><th>バッテリー</th><td id="dec-battery">-</td></tr>
-                  <tr><th>機能</th><td id="dec-functions">-</td></tr>
+                  <tr><th>必須項目</th><td id="dec-functions">-</td></tr>
+                  <tr id="dec-optional-row" class="hidden">
+                    <th>未確認の任意項目</th>
+                    <td>
+                      <span id="dec-optional-missing"></span>
+                      <div class="muted">これらの項目は未確認のまま登録できます。登録後は検査結果を変更できません。</div>
+                      <div class="btn-row" id="dec-optional-actions"></div>
+                    </td>
+                  </tr>
                   <tr><th>三つ星</th><td id="dec-threestar"><span class="badge badge-warn">判定待ち (PENDING)</span></td></tr>
                 </tbody>
               </table>
@@ -803,7 +812,7 @@
           <!-- 未確認項目の警告枠（資料PC-11点線ボックス準拠） -->
           <div id="dec-unconfirmed-box" class="unconfirmed-box hidden">
             <div>
-              <strong>未確認の項目があるため登録できません：</strong>
+              <strong>登録には次の必須項目を確認してください。</strong>
               <span id="dec-unconfirmed-text"></span>
             </div>
             <div class="btn-row" id="dec-unconfirmed-actions"></div>
@@ -850,7 +859,7 @@
     </main>
   </div>
 
-  <script src="./app.js?v=pc01-3"></script>
+  <script src="./app.js?v=pc11-2"></script>
   <script src="./inventory.js?v=pc15-1"></script>
   <script src="./work-time.js?v=pc15-1"></script>
   <script src="./users.js?v=pc01-2"></script>

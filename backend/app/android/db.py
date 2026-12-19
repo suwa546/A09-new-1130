@@ -2094,11 +2094,17 @@ class AndroidInspectionDB:
                 or (insp.get("model_name") and "iphone" in str(insp["model_name"]).lower())
             )
 
-            # 未確認項目チェック（スライド50・PC-11）
+            # PC-07・PC-09 の未確認項目は案内のみ。検査結果や消去記録は変更しない。
+            optional_checks = [
+                ("BATTERY", "バッテリー", "PC-07"),
+                ("WIFI", "Wi-Fi", "PC-07"),
+                ("CONNECTOR", "充電端子", "PC-07"),
+                ("NFC_TAG", "NFCタグ", "PC-09"),
+            ]
+            if not is_ios:
+                optional_checks.append(("FELICA", "FeliCa", "PC-09"))
+
             required_checks: list[tuple[str, str, str]] = [
-                ("BATTERY", "バッテリー（内部検査）", "PC-07"),
-                ("WIFI", "Wi-Fi（内部検査）", "PC-07"),
-                ("CONNECTOR", "充電端子（内部検査）", "PC-07"),
                 ("DISPLAY_UNIFORMITY", "画面の色むら（動作テスト）", "PC-08"),
                 ("TOUCHSCREEN", "タッチ（動作テスト）", "PC-08"),
                 ("CAMERA_REAR", "カメラ（動作テスト）", "PC-08"),
@@ -2110,17 +2116,16 @@ class AndroidInspectionDB:
                 ("PROXIMITY_SENSOR", "近接センサー（動作テスト）", "PC-08"),
                 ("RECEIVER", "レシーバー（動作テスト）", "PC-08"),
                 ("BLUETOOTH", "Bluetooth（動作テスト）", "PC-08"),
-                ("NFC_TAG", "NFCタグ（NFC・FeliCa）", "PC-09"),
             ]
-            if not is_ios:
-                required_checks.append(("FELICA", "FeliCa（NFC・FeliCa）", "PC-09"))
 
-            unconfirmed: list[dict[str, str]] = []
-            for code, label, screen_id in required_checks:
-                item = eff.get(code)
-                if not item or item["result"] == RESULT_UNKNOWN:
-                    unconfirmed.append({"item_code": code, "label": label, "screen_id": screen_id})
+            def missing_checks(checks: list[tuple[str, str, str]]) -> list[dict[str, str]]:
+                return [
+                    {"item_code": code, "label": label, "screen_id": screen_id}
+                    for code, label, screen_id in checks
+                    if code not in eff or eff[code]["result"] == RESULT_UNKNOWN
+                ]
 
+            unconfirmed = missing_checks(required_checks)
             if not insp.get("verified_grade"):
                 unconfirmed.append(
                     {"item_code": "APPEARANCE", "label": "外観の等級確定（外観検査）", "screen_id": "PC-10"}
@@ -2146,6 +2151,7 @@ class AndroidInspectionDB:
                 "three_star_status": "PENDING",
                 "restriction_check": dict(rc_row) if rc_row else None,
                 "unconfirmed_items": unconfirmed,
+                "unconfirmed_optional_items": missing_checks(optional_checks),
                 "can_register": len(unconfirmed) == 0 and inv_row is None,
                 "suggested_buy_yen": suggested_buy_yen,
                 "inventory": dict(inv_row) if inv_row else None,
@@ -2177,11 +2183,11 @@ class AndroidInspectionDB:
             raise DomainRuleError("R04_INVALID_RESTRICTION", "ネットワーク利用制限の照会結果（○ / △ / × / -）を選択してください。", 400)
         norm_result = norm_map[raw_mark]
 
-        # 未確認項目がないか確認（スライド50処理フロー⑦）
+        # 総合判定画面と同じ条件で必須項目と登録済み在庫を確認する。
         summary = self.get_decision_summary(inspection_id)
         if summary["inventory"] is not None:
             raise DomainRuleError("R09_ALREADY_REGISTERED", "この端末はすでに在庫に登録済みです。", 409)
-        if summary["unconfirmed_items"]:
+        if not summary["can_register"]:
             labels = "、".join(u["label"] for u in summary["unconfirmed_items"][:3])
             raise DomainRuleError(
                 "UNCONFIRMED_ITEMS",

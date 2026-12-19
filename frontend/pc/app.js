@@ -1410,6 +1410,18 @@ const SCREEN_RETURN_LABELS = {
   "PC-10": "外観検査に戻る",
 };
 
+function renderInspectionLinks(containerId, items) {
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
+  for (const screen of new Set(items.map((item) => item.screen_id))) {
+    const button = document.createElement("button");
+    button.className = "btn btn-sm";
+    button.textContent = SCREEN_RETURN_LABELS[screen] || screen;
+    button.addEventListener("click", () => showScreen(screen));
+    container.append(button);
+  }
+}
+
 async function loadDecisionScreen() {
   if (!state.bundle?.inspection) return;
   try {
@@ -1447,8 +1459,13 @@ function renderDecisionScreen() {
   const unconfirmed = d.unconfirmed_items || [];
   document.getElementById("dec-functions").innerHTML =
     unconfirmed.length === 0
-      ? `<span class="badge badge-ok">全項目確認済み</span>`
-      : `<span class="badge badge-warn">未確認が ${unconfirmed.length} つ</span>`;
+      ? `<span class="badge badge-ok">必須項目は確認済み</span>`
+      : `<span class="badge badge-warn">未確認 ${unconfirmed.length} 件</span>`;
+
+  const optionalMissing = d.unconfirmed_optional_items || [];
+  document.getElementById("dec-optional-row").classList.toggle("hidden", optionalMissing.length === 0);
+  document.getElementById("dec-optional-missing").textContent = optionalMissing.map((item) => item.label).join("、");
+  renderInspectionLinks("dec-optional-actions", optionalMissing);
 
   document.getElementById("dec-appearance-grade").textContent = d.verified_grade
     ? `${d.verified_grade}（確定済み）`
@@ -1468,21 +1485,13 @@ function renderDecisionScreen() {
 
   // 未確認警告枠（資料PC-11点線ボックス）
   const warnBox = document.getElementById("dec-unconfirmed-box");
-  const regBtn = document.getElementById("btn-register-inventory");
+  document.getElementById("btn-register-inventory").disabled = !d.can_register;
   if (unconfirmed.length > 0) {
     warnBox.classList.remove("hidden");
     document.getElementById("dec-unconfirmed-text").textContent = unconfirmed.map((u) => u.label).join("、");
-    const uniqueScreens = [...new Set(unconfirmed.map((u) => u.screen_id))];
-    document.getElementById("dec-unconfirmed-actions").innerHTML = uniqueScreens
-      .map(
-        (sc) =>
-          `<button class="btn btn-sm" onclick="showScreen('${sc}')">${escapeHtml(SCREEN_RETURN_LABELS[sc] || sc)}</button>`
-      )
-      .join("");
-    regBtn.disabled = true;
+    renderInspectionLinks("dec-unconfirmed-actions", unconfirmed);
   } else {
     warnBox.classList.add("hidden");
-    regBtn.disabled = false;
   }
 }
 
