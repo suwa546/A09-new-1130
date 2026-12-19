@@ -1,0 +1,570 @@
+﻿series_key,series_name,model_key,model_name,storage,storage_gb,price_a_yen,price_b_yen,price_c_yen,fetched_on
+iphone,iPhone,iphone-17e,iPhone 17e,256GB,256,72000,21600,7200,2026-12-17
+iphone,iPhone,iphone-17e,iPhone 17e,512GB,512,88000,26400,8800,2026-12-17
+iphone,iPhone,iphone-17,iPhone 17,256GB,256,98000,29400,9800,2026-12-17
+iphone,iPhone,iphone-17,iPhone 17,512GB,512,114000,34200,11400,2026-12-17
+iphone,iPhone,iphone-17-pro,iPhone 17 Pro,256GB,256,129000,38700,12900,2026-12-17
+iphone,iPhone,iphone-17-pro,iPhone 17 Pro,512GB,512,150000,45000,15000,2026-12-17
+iphone,iPhone,iphone-17-pro,iPhone 17 Pro,1TB,1024,167000,50100,16700,2026-12-17
+iphone,iPhone,iphone-17-pro-max,iPhone 17 Pro Max,256GB,256,144000,43200,14400,2026-12-17
+iphone,iPhone,iphone-17-pro-max,iPhone 17 Pro Max,512GB,512,165000,49500,16500,2026-12-17
+iphone,iPhone,iphone-17-pro-max,iPhone 17 Pro Max,1TB,1024,185000,55500,18500,2026-12-17
+iphone,iPhone,iphone-17-pro-max,iPhone 17 Pro Max,2TB,2048,194000,58200,19400,2026-12-17
+iphone,iPhone,iphone-air,iPhone Air,256GB,256,103000,30900,10300,2026-12-17
+iphone,iPhone,iphone-air,iPhone Air,512GB,512,114000,34200,11400,2026-12-17
+iphone,iPhone,iphone-air,iPhone Air,1TB,1024,122000,36600,12200,2026-12-17
+iphone,iPhone,iphone-16e,iPhone 16e,128GB,128,60000,12100,3700,2026-12-17
+iphone,iPhone,iphone-16e,iPhone 16e,256GB,256,64000,14800,4600,2026-12-17
+iphone,iPhone,iphone-16e,iPhone 16e,512GB,512,72000,19000,6000,2026-12-17
+iphone,iPhone,iphone-16,iPhone 16,128GB,128,71000,19500,6700,2026-12-17
+iphone,iPhone,iphone-16,iPhone 16,256GB,256,79000,22000,7900,2026-12-17
+iphone,iPhone,iphone-16,iPhone 16,512GB,512,86000,22000,8600,2026-12-17
+iphone,iPhone,iphone-16-plus,iPhone 16 Plus,128GB,128,79000,21450,7150,2026-12-17
+iphone,iPhone,iphone-16-plus,iPhone 16 Plus,256GB,256,90000,22000,8300,2026-12-17
+iphone,iPhone,iphone-16-plus,iPhone 16 Plus,512GB,512,98000,22000,8900,2026-12-17
+iphone,iPhone,iphone-16-pro,iPhone 16 Pro,128GB,128,100000,22000,8700,2026-12-17
+iphone,iPhone,iphone-16-pro,iPhone 16 Pro,256GB,256,107000,22000,9000,2026-12-17
+iphone,iPhone,iphone-16-pro,iPhone 16 Pro,512GB,512,120000,22000,9000,2026-12-17
+iphone,iPhone,iphone-16-pro,iPhone 16 Pro,1TB,1024,128000,22000,9000,2026-12-17
+iphone,iPhone,iphone-16-pro-max,iPhone 16 Pro Max,256GB,256,124000,22000,9000,2026-12-17
+iphone,iPhone,iphone-16-pro-max,iPhone 16 Pro Max,512GB,512,132000,22000,9000,2026-12-17
+iphone,iPhone,iphone-16-pro-max,iPhone 16 Pro Max,1TB,1024,140000,22000,9000,2026-12-17
+iphone,iPhone,iphone-15,iPhone 15,128GB,128,53500,15500,5250,2026-12-17
+iphone,iPhone,iphone-15,iPhone 15,256GB,256,62000,15600,6200,2026-12-17
+iphone,iPhone,iphone-15,iPhone 15,512GB,512,66500,17950,6650,2026-12-17
+iphone,iPhone,iphone-15-plus,iPhone 15 Plus,128GB,128,54000,16200,5400,2026-12-17
+iphone,iPhone,iphone-15-plus,iPhone 15 Plus,256GB,256,62500,17750,6250,2026-12-17
+iphone,iPhone,iphone-15-plus,iPhone 15 Plus,512GB,512,69000,18700,6900,2026-12-17
+iphone,iPhone,iphone-15-pro,iPhone 15 Pro,128GB,128,67000,18100,6700,2026-12-17
+iphone,iPhone,iphone-15-pro,iPhone 15 Pro,256GB,256,70000,19000,7000,2026-12-17
+iphone,iPhone,iphone-15-pro,iPhone 15 Pro,512GB,512,74500,19350,7450,2026-12-17
+iphone,iPhone,iphone-15-pro,iPhone 15 Pro,1TB,1024,79000,19700,7900,2026-12-17
+iphone,iPhone,iphone-15-pro-max,iPhone 15 Pro Max,256GB,256,84500,19350,8450,2026-12-17
+iphone,iPhone,iphone-15-pro-max,iPhone 15 Pro Max,512GB,512,88000,19400,8800,2026-12-17
+iphone,iPhone,iphone-15-pro-max,iPhone 15 Pro Max,1TB,1024,99500,20000,8950,2026-12-17
+iphone,iPhone,iphone-14-plus,iPhone 14 Plus,128GB,128,46000,12500,4600,2026-12-17
+iphone,iPhone,iphone-14-plus,iPhone 14 Plus,256GB,256,48000,14400,4800,2026-12-17
+iphone,iPhone,iphone-14-plus,iPhone 14 Plus,512GB,512,54000,16200,5400,2026-12-17
+iphone,iPhone,iphone-14,iPhone 14,128GB,128,40000,12000,3500,2026-12-17
+iphone,iPhone,iphone-14,iPhone 14,256GB,256,45000,13500,4500,2026-12-17
+iphone,iPhone,iphone-14,iPhone 14,512GB,512,48500,14550,4850,2026-12-17
+iphone,iPhone,iphone-14-pro,iPhone 14 Pro,128GB,128,55000,14500,5500,2026-12-17
+iphone,iPhone,iphone-14-pro,iPhone 14 Pro,256GB,256,58000,15400,5800,2026-12-17
+iphone,iPhone,iphone-14-pro,iPhone 14 Pro,512GB,512,59000,16700,5900,2026-12-17
+iphone,iPhone,iphone-14-pro,iPhone 14 Pro,1TB,1024,71000,17300,7100,2026-12-17
+iphone,iPhone,iphone-14-pro-max,iPhone 14 Pro Max,128GB,128,60000,15000,6000,2026-12-17
+iphone,iPhone,iphone-14-pro-max,iPhone 14 Pro Max,256GB,256,64000,16200,6400,2026-12-17
+iphone,iPhone,iphone-14-pro-max,iPhone 14 Pro Max,512GB,512,65000,17400,6500,2026-12-17
+iphone,iPhone,iphone-14-pro-max,iPhone 14 Pro Max,1TB,1024,75500,18650,7550,2026-12-17
+iphone,iPhone,iphone-se-3rd-gen,iPhone SE (第 3 世代),64GB,64,18000,5400,1750,2026-12-17
+iphone,iPhone,iphone-se-3rd-gen,iPhone SE (第 3 世代),128GB,128,20000,6000,2000,2026-12-17
+iphone,iPhone,iphone-se-3rd-gen,iPhone SE (第 3 世代),256GB,256,28000,8400,2800,2026-12-17
+iphone,iPhone,iphone-13,iPhone 13,128GB,128,31000,7000,2000,2026-12-17
+iphone,iPhone,iphone-13,iPhone 13,256GB,256,33000,9000,3000,2026-12-17
+iphone,iPhone,iphone-13,iPhone 13,512GB,512,36000,10800,3600,2026-12-17
+iphone,iPhone,iphone-13-mini,iPhone 13 mini,128GB,128,28000,5000,1500,2026-12-17
+iphone,iPhone,iphone-13-mini,iPhone 13 mini,256GB,256,33000,7000,2500,2026-12-17
+iphone,iPhone,iphone-13-mini,iPhone 13 mini,512GB,512,33000,9900,3300,2026-12-17
+iphone,iPhone,iphone-13-pro,iPhone 13 Pro,128GB,128,38000,11400,2750,2026-12-17
+iphone,iPhone,iphone-13-pro,iPhone 13 Pro,256GB,256,42000,12600,4200,2026-12-17
+iphone,iPhone,iphone-13-pro,iPhone 13 Pro,512GB,512,44500,13350,4450,2026-12-17
+iphone,iPhone,iphone-13-pro,iPhone 13 Pro,1TB,1024,48500,14550,4850,2026-12-17
+iphone,iPhone,iphone-13-pro-max,iPhone 13 Pro Max,128GB,128,48000,14400,4800,2026-12-17
+iphone,iPhone,iphone-13-pro-max,iPhone 13 Pro Max,256GB,256,51000,15300,5100,2026-12-17
+iphone,iPhone,iphone-13-pro-max,iPhone 13 Pro Max,512GB,512,55000,16500,5500,2026-12-17
+iphone,iPhone,iphone-13-pro-max,iPhone 13 Pro Max,1TB,1024,57000,17100,5700,2026-12-17
+iphone,iPhone,iphone-12-mini,iPhone 12 mini,64GB,64,13000,3900,1200,2026-12-17
+iphone,iPhone,iphone-12-mini,iPhone 12 mini,128GB,128,15000,4000,1400,2026-12-17
+iphone,iPhone,iphone-12-mini,iPhone 12 mini,256GB,256,15000,4500,1500,2026-12-17
+iphone,iPhone,iphone-12-pro-max,iPhone 12 Pro Max,128GB,128,29500,8850,2950,2026-12-17
+iphone,iPhone,iphone-12-pro-max,iPhone 12 Pro Max,256GB,256,33500,10050,3350,2026-12-17
+iphone,iPhone,iphone-12-pro-max,iPhone 12 Pro Max,512GB,512,36500,10950,3650,2026-12-17
+iphone,iPhone,iphone-12,iPhone 12,64GB,64,15000,4500,1500,2026-12-17
+iphone,iPhone,iphone-12,iPhone 12,128GB,128,20500,6150,1950,2026-12-17
+iphone,iPhone,iphone-12,iPhone 12,256GB,256,21500,6450,2150,2026-12-17
+iphone,iPhone,iphone-12-pro,iPhone 12 Pro,128GB,128,24000,7200,2400,2026-12-17
+iphone,iPhone,iphone-12-pro,iPhone 12 Pro,256GB,256,24000,7200,2400,2026-12-17
+iphone,iPhone,iphone-12-pro,iPhone 12 Pro,512GB,512,29000,8700,2900,2026-12-17
+iphone,iPhone,iphone-se-2nd-gen,iPhone SE (第 2 世代),64GB,64,7000,2100,700,2026-12-17
+iphone,iPhone,iphone-se-2nd-gen,iPhone SE (第 2 世代),128GB,128,8000,2400,800,2026-12-17
+iphone,iPhone,iphone-se-2nd-gen,iPhone SE (第 2 世代),256GB,256,10000,3000,1000,2026-12-17
+iphone,iPhone,iphone-11,iPhone 11,64GB,64,11000,2000,500,2026-12-17
+iphone,iPhone,iphone-11,iPhone 11,128GB,128,13000,2500,750,2026-12-17
+iphone,iPhone,iphone-11,iPhone 11,256GB,256,15000,3000,1500,2026-12-17
+iphone,iPhone,iphone-11-pro,iPhone 11 Pro,64GB,64,15000,2500,1500,2026-12-17
+iphone,iPhone,iphone-11-pro,iPhone 11 Pro,256GB,256,16000,4500,1600,2026-12-17
+iphone,iPhone,iphone-11-pro,iPhone 11 Pro,512GB,512,18000,5400,1800,2026-12-17
+iphone,iPhone,iphone-11-pro-max,iPhone 11 Pro Max,64GB,64,15000,3000,1500,2026-12-17
+iphone,iPhone,iphone-11-pro-max,iPhone 11 Pro Max,256GB,256,17000,5100,1700,2026-12-17
+iphone,iPhone,iphone-11-pro-max,iPhone 11 Pro Max,512GB,512,18000,5400,1800,2026-12-17
+iphone,iPhone,iphone-xr,iPhone XR,64GB,64,7000,2100,700,2026-12-17
+iphone,iPhone,iphone-xr,iPhone XR,128GB,128,9000,2700,900,2026-12-17
+iphone,iPhone,iphone-xr,iPhone XR,256GB,256,10000,3000,1000,2026-12-17
+iphone,iPhone,iphone-xs,iPhone XS,64GB,64,8000,2400,750,2026-12-17
+iphone,iPhone,iphone-xs,iPhone XS,256GB,256,11000,3300,1100,2026-12-17
+iphone,iPhone,iphone-xs,iPhone XS,512GB,512,12000,3600,1200,2026-12-17
+iphone,iPhone,iphone-xs-max,iPhone XS Max,64GB,64,11000,3300,1100,2026-12-17
+iphone,iPhone,iphone-xs-max,iPhone XS Max,256GB,256,11000,3300,1100,2026-12-17
+iphone,iPhone,iphone-xs-max,iPhone XS Max,512GB,512,16000,4800,1600,2026-12-17
+iphone,iPhone,iphone-x,iPhone X,64GB,64,5000,1500,500,2026-12-17
+iphone,iPhone,iphone-x,iPhone X,256GB,256,6000,1800,500,2026-12-17
+iphone,iPhone,iphone-8,iPhone 8,64GB,64,4000,500,250,2026-12-17
+iphone,iPhone,iphone-8,iPhone 8,128GB,128,5000,1000,500,2026-12-17
+iphone,iPhone,iphone-8,iPhone 8,256GB,256,6000,1000,500,2026-12-17
+iphone,iPhone,iphone-8-plus,iPhone 8 Plus,64GB,64,5000,1500,500,2026-12-17
+iphone,iPhone,iphone-8-plus,iPhone 8 Plus,128GB,128,7000,2100,700,2026-12-17
+iphone,iPhone,iphone-8-plus,iPhone 8 Plus,256GB,256,9000,2700,900,2026-12-17
+iphone,iPhone,iphone-7,iPhone 7,32GB,32,1000,300,100,2026-12-17
+iphone,iPhone,iphone-7,iPhone 7,128GB,128,2000,500,200,2026-12-17
+iphone,iPhone,iphone-7,iPhone 7,256GB,256,3000,900,300,2026-12-17
+iphone,iPhone,iphone-7-plus,iPhone 7 Plus,32GB,32,2000,600,200,2026-12-17
+iphone,iPhone,iphone-7-plus,iPhone 7 Plus,128GB,128,3000,900,300,2026-12-17
+iphone,iPhone,iphone-7-plus,iPhone 7 Plus,256GB,256,4000,1200,400,2026-12-17
+iphone,iPhone,iphone-se,iPhone SE,16GB,16,1000,300,100,2026-12-17
+iphone,iPhone,iphone-se,iPhone SE,32GB,32,1000,300,100,2026-12-17
+iphone,iPhone,iphone-se,iPhone SE,64GB,64,2000,600,200,2026-12-17
+iphone,iPhone,iphone-se,iPhone SE,128GB,128,2000,600,200,2026-12-17
+iphone,iPhone,iphone-6s,iPhone 6s,16GB,16,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s,iPhone 6s,32GB,32,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s,iPhone 6s,64GB,64,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s,iPhone 6s,128GB,128,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s-plus,iPhone 6s Plus,16GB,16,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s-plus,iPhone 6s Plus,32GB,32,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s-plus,iPhone 6s Plus,64GB,64,500,150,100,2026-12-17
+iphone,iPhone,iphone-6s-plus,iPhone 6s Plus,128GB,128,500,150,100,2026-12-17
+iphone,iPhone,iphone-6,iPhone 6,16GB,16,300,200,100,2026-12-17
+iphone,iPhone,iphone-6,iPhone 6,64GB,64,300,200,100,2026-12-17
+iphone,iPhone,iphone-6,iPhone 6,128GB,128,300,200,100,2026-12-17
+iphone,iPhone,iphone-6-plus,iPhone 6 Plus,16GB,16,300,200,100,2026-12-17
+iphone,iPhone,iphone-6-plus,iPhone 6 Plus,64GB,64,300,200,100,2026-12-17
+iphone,iPhone,iphone-6-plus,iPhone 6 Plus,128GB,128,300,200,100,2026-12-17
+iphone,iPhone,iphone-5s,iPhone 5s,16GB,16,300,200,100,2026-12-17
+iphone,iPhone,iphone-5s,iPhone 5s,32GB,32,300,200,100,2026-12-17
+iphone,iPhone,iphone-5s,iPhone 5s,64GB,64,300,200,100,2026-12-17
+aquos,AQUOS,aquos-sense10,AQUOS sense10,128GB,128,31000,9300,3100,2026-12-17
+aquos,AQUOS,aquos-sense10,AQUOS sense10,256GB,256,33000,9900,3300,2026-12-17
+aquos,AQUOS,aquos-r10,AQUOS R10,256GB,256,45000,13500,4500,2026-12-17
+aquos,AQUOS,aquos-r10,AQUOS R10,512GB,512,50000,15000,5000,2026-12-17
+aquos,AQUOS,aquos-wish5,AQUOS wish5,64GB,64,12000,3600,1200,2026-12-17
+aquos,AQUOS,aquos-wish5,AQUOS wish5,128GB,128,12000,3600,1200,2026-12-17
+aquos,AQUOS,aquos-r9-pro,AQUOS R9 pro,512GB,512,70000,21000,7000,2026-12-17
+aquos,AQUOS,aquos-sense9,AQUOS sense9,128GB,128,20000,6000,1900,2026-12-17
+aquos,AQUOS,aquos-sense9,AQUOS sense9,256GB,256,22000,6600,2200,2026-12-17
+aquos,AQUOS,aquos-r9,AQUOS R9,256GB,256,33000,9500,3300,2026-12-17
+aquos,AQUOS,aquos-wish4,AQUOS wish4,64GB,64,7500,2250,750,2026-12-17
+aquos,AQUOS,aquos-sense8,AQUOS sense8,128GB,128,17500,5250,1000,2026-12-17
+aquos,AQUOS,aquos-r8,AQUOS R8,256GB,256,23000,6900,2300,2026-12-17
+aquos,AQUOS,aquos-r8-pro,AQUOS R8 pro,256GB,256,27000,8100,2700,2026-12-17
+aquos,AQUOS,aquos-wish3,AQUOS wish3,64GB,64,6000,1800,600,2026-12-17
+aquos,AQUOS,aquos-sense7,AQUOS sense7,128GB,128,10000,2000,500,2026-12-17
+aquos,AQUOS,aquos-sense7-plus,AQUOS sense7 plus,128GB,128,10500,3150,1050,2026-12-17
+aquos,AQUOS,aquos-r7,AQUOS R7,256GB,256,19000,5100,1000,2026-12-17
+aquos,AQUOS,aquos-wish2,AQUOS wish2,64GB,64,5000,500,250,2026-12-17
+aquos,AQUOS,aquos-sense6s,AQUOS sense6s,64GB,64,7000,2000,700,2026-12-17
+aquos,AQUOS,aquos-wish,AQUOS wish,64GB,64,3000,400,150,2026-12-17
+aquos,AQUOS,aquos-sense6,AQUOS sense6,64GB,64,4500,700,450,2026-12-17
+aquos,AQUOS,aquos-sense6,AQUOS sense6,128GB,128,5000,800,500,2026-12-17
+aquos,AQUOS,aquos-r6,AQUOS R6,128GB,128,9000,2700,900,2026-12-17
+aquos,AQUOS,aquos-sense5g,AQUOS sense5G,64GB,64,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-sense4-plus,AQUOS sense4 plus,128GB,128,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-sense4-basic,AQUOS sense4 basic,64GB,64,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-sense4-lite,AQUOS sense4 lite,64GB,64,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-sense4,AQUOS sense4,64GB,64,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-sense3-basic,AQUOS sense3 basic,32GB,32,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-r5g,AQUOS R5G,256GB,256,6000,1800,600,2026-12-17
+aquos,AQUOS,aquos-zero2,AQUOS zero2,256GB,256,4000,700,400,2026-12-17
+aquos,AQUOS,aquos-sense3-plus,AQUOS sense3 plus,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-sense3-plus,AQUOS sense3 plus,128GB,128,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-sense3,AQUOS sense3,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-sense3-lite,AQUOS sense3 lite,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-r3,AQUOS R3,128GB,128,2000,600,200,2026-12-17
+aquos,AQUOS,aquos-r2-compact,AQUOS R2 compact,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-zero,AQUOS zero,128GB,128,3000,900,300,2026-12-17
+aquos,AQUOS,aquos-sense2,AQUOS sense2,32GB,32,300,200,100,2026-12-17
+aquos,AQUOS,aquos-sense-plus,AQUOS sense plus,32GB,32,1500,450,100,2026-12-17
+aquos,AQUOS,aquos-r2,AQUOS R2,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-r-compact,AQUOS R compact,32GB,32,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-sense-lite,AQUOS sense lite,32GB,32,300,200,100,2026-12-17
+aquos,AQUOS,aquos-sense,AQUOS sense,32GB,32,300,200,100,2026-12-17
+aquos,AQUOS,aquos-r,AQUOS R,64GB,64,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-serie-mini-shv38,AQUOS SERIE mini SHV38,16GB,16,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-sh-m04sh-m04-a,AQUOS SH-M04/SH-M04-A,16GB,16,1000,300,100,2026-12-17
+aquos,AQUOS,aquos-u-shv37,AQUOS U SHV37,16GB,16,500,150,100,2026-12-17
+aquos,AQUOS,aquos-ever-sh-02j,AQUOS EVER SH-02J,16GB,16,300,200,100,2026-12-17
+aquos,AQUOS,aquos-zeta-sh-04h,AQUOS ZETA SH-04H,32GB,32,300,200,100,2026-12-17
+aquos,AQUOS,aquos-serie-mini-shv33,AQUOS SERIE mini SHV33,16GB,16,1000,300,100,2026-12-17
+xperia,Xperia,xperia-10-vii,Xperia 10 VII,128GB,128,37000,10100,3700,2026-12-17
+xperia,Xperia,xperia-1-vii,Xperia 1 VII,256GB,256,90000,27000,9000,2026-12-17
+xperia,Xperia,xperia-1-vii,Xperia 1 VII,512GB,512,100000,30000,10000,2026-12-17
+xperia,Xperia,xperia-1-vii-ram-16gb,Xperia 1 VII (RAM 16GB),512GB,512,85000,25500,8500,2026-12-17
+xperia,Xperia,xperia-10-vi,Xperia 10 VI,128GB,128,23000,6900,2300,2026-12-17
+xperia,Xperia,xperia-1-vi,Xperia 1 VI,256GB,256,66000,19800,6600,2026-12-17
+xperia,Xperia,xperia-1-vi,Xperia 1 VI,512GB,512,70000,21000,7000,2026-12-17
+xperia,Xperia,xperia-5-v,Xperia 5 V,128GB,128,28000,8400,2800,2026-12-17
+xperia,Xperia,xperia-5-v,Xperia 5 V,256GB,256,30000,9000,3000,2026-12-17
+xperia,Xperia,xperia-1-v,Xperia 1 V,256GB,256,34000,10200,3400,2026-12-17
+xperia,Xperia,xperia-1-v-ram-16gb,Xperia 1 V (RAM 16GB),512GB,512,40000,12000,4000,2026-12-17
+xperia,Xperia,xperia-10-v,Xperia 10 V,128GB,128,14000,4200,1400,2026-12-17
+xperia,Xperia,xperia-5-iv,Xperia 5 Ⅳ,128GB,128,16000,4800,1600,2026-12-17
+xperia,Xperia,xperia-5-iv,Xperia 5 Ⅳ,256GB,256,20000,5100,1700,2026-12-17
+xperia,Xperia,xperia-10-iv,Xperia 10 Ⅳ,128GB,128,10000,3000,1000,2026-12-17
+xperia,Xperia,xperia-1-iv,Xperia 1 Ⅳ,256GB,256,21000,6300,2100,2026-12-17
+xperia,Xperia,xperia-1-iv-ram-16gb,Xperia 1 Ⅳ (RAM 16GB),512GB,512,22000,6600,2200,2026-12-17
+xperia,Xperia,xperia-ace-iii,Xperia Ace Ⅲ,64GB,64,6000,1800,600,2026-12-17
+xperia,Xperia,xperia-5-iii,Xperia 5 Ⅲ,128GB,128,12000,3600,1200,2026-12-17
+xperia,Xperia,xperia-5-iii,Xperia 5 Ⅲ,256GB,256,13000,3900,1300,2026-12-17
+xperia,Xperia,xperia-1-iii,Xperia 1 Ⅲ,256GB,256,16000,4500,1500,2026-12-17
+xperia,Xperia,xperia-10-iii,Xperia 10 Ⅲ,128GB,128,6000,1800,600,2026-12-17
+xperia,Xperia,xperia-ace-ii,Xperia Ace II,64GB,64,2500,750,250,2026-12-17
+xperia,Xperia,xperia-5-ii,Xperia 5 II,128GB,128,7000,2100,500,2026-12-17
+xperia,Xperia,xperia-5-ii,Xperia 5 II,256GB,256,10000,3000,750,2026-12-17
+xperia,Xperia,xperia-10-ii,Xperia 10 II,64GB,64,3000,900,300,2026-12-17
+xperia,Xperia,xperia-1-ii,Xperia 1 II,128GB,128,9000,2700,900,2026-12-17
+xperia,Xperia,xperia-1-ii,Xperia 1 II,256GB,256,12000,3600,1200,2026-12-17
+xperia,Xperia,xperia-5,Xperia 5,64GB,64,2500,750,250,2026-12-17
+xperia,Xperia,xperia-5,Xperia 5,128GB,128,3000,900,300,2026-12-17
+xperia,Xperia,xperia-8,Xperia 8,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-1,Xperia 1,64GB,64,4000,1200,400,2026-12-17
+xperia,Xperia,xperia-1,Xperia 1,128GB,128,5000,1500,500,2026-12-17
+xperia,Xperia,xperia-ace,Xperia Ace,64GB,64,2000,600,200,2026-12-17
+xperia,Xperia,xperia-xz3,Xperia XZ3,64GB,64,1500,450,100,2026-12-17
+xperia,Xperia,xperia-xz2-premium,Xperia XZ2 Premium,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz2-compact,Xperia XZ2 Compact,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz2,Xperia XZ2,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz1-compact,Xperia XZ1 Compact,32GB,32,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz1,Xperia XZ1,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz-premium,Xperia XZ Premium,64GB,64,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xzs,Xperia XZs,32GB,32,500,150,100,2026-12-17
+xperia,Xperia,xperia-x-compact,Xperia X Compact,32GB,32,1000,300,100,2026-12-17
+xperia,Xperia,xperia-xz,Xperia XZ,32GB,32,500,150,100,2026-12-17
+xperia,Xperia,xperia-z5-premium,Xperia Z5 Premium,32GB,32,500,150,100,2026-12-17
+xperia,Xperia,xperia-z5-compact,Xperia Z5 Compact,32GB,32,500,150,100,2026-12-17
+xperia,Xperia,xperia-z5,Xperia Z5,32GB,32,500,150,100,2026-12-17
+xperia,Xperia,xperia-z4,Xperia Z4,32GB,32,300,200,100,2026-12-17
+galaxy,Galaxy,galaxy-z-flip7,Galaxy Z Flip7,256GB,256,60000,18000,6000,2026-12-17
+galaxy,Galaxy,galaxy-z-flip7,Galaxy Z Flip7,512GB,512,70000,21000,7000,2026-12-17
+galaxy,Galaxy,galaxy-z-fold7-ram-12gb,Galaxy Z Fold7 (RAM 12GB),256GB,256,95000,28500,9500,2026-12-17
+galaxy,Galaxy,galaxy-z-fold7-ram-12gb,Galaxy Z Fold7 (RAM 12GB),512GB,512,101000,30300,10100,2026-12-17
+galaxy,Galaxy,galaxy-z-fold7-ram-16gb,Galaxy Z Fold7 (RAM 16GB),1TB,1024,112000,33600,11200,2026-12-17
+galaxy,Galaxy,galaxy-a36-5g,Galaxy A36 5G,128GB,128,23000,6900,2300,2026-12-17
+galaxy,Galaxy,galaxy-a25-5g,Galaxy A25 5G,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s25,Galaxy S25,256GB,256,60000,18000,6000,2026-12-17
+galaxy,Galaxy,galaxy-s25,Galaxy S25,512GB,512,67000,20100,6700,2026-12-17
+galaxy,Galaxy,galaxy-s25-ultra,Galaxy S25 Ultra,256GB,256,89000,26700,8900,2026-12-17
+galaxy,Galaxy,galaxy-s25-ultra,Galaxy S25 Ultra,512GB,512,98000,29400,9800,2026-12-17
+galaxy,Galaxy,galaxy-s25-ultra,Galaxy S25 Ultra,1TB,1024,102000,30600,10200,2026-12-17
+galaxy,Galaxy,galaxy-s24-fe,Galaxy S24 FE,128GB,128,39000,11700,3900,2026-12-17
+galaxy,Galaxy,galaxy-z-fold6,Galaxy Z Fold6,256GB,256,78000,20900,6300,2026-12-17
+galaxy,Galaxy,galaxy-z-fold6,Galaxy Z Fold6,512GB,512,78000,23000,7000,2026-12-17
+galaxy,Galaxy,galaxy-z-fold6,Galaxy Z Fold6,1TB,1024,90000,25100,7700,2026-12-17
+galaxy,Galaxy,galaxy-z-flip6,Galaxy Z Flip6,256GB,256,37000,11100,3700,2026-12-17
+galaxy,Galaxy,galaxy-z-flip6,Galaxy Z Flip6,512GB,512,54000,16200,5400,2026-12-17
+galaxy,Galaxy,galaxy-s24,Galaxy S24,256GB,256,41000,12300,4100,2026-12-17
+galaxy,Galaxy,galaxy-s24,Galaxy S24,512GB,512,49000,14700,4900,2026-12-17
+galaxy,Galaxy,galaxy-a55-5g,Galaxy A55 5G,128GB,128,18000,5400,1800,2026-12-17
+galaxy,Galaxy,galaxy-s24-ultra,Galaxy S24 Ultra,256GB,256,66000,19800,6600,2026-12-17
+galaxy,Galaxy,galaxy-s24-ultra,Galaxy S24 Ultra,512GB,512,73000,21900,7300,2026-12-17
+galaxy,Galaxy,galaxy-s24-ultra,Galaxy S24 Ultra,1TB,1024,80000,24000,8000,2026-12-17
+galaxy,Galaxy,galaxy-z-flip5,Galaxy Z Flip5,256GB,256,27000,8100,2700,2026-12-17
+galaxy,Galaxy,galaxy-z-flip5,Galaxy Z Flip5,512GB,512,33500,10050,3350,2026-12-17
+galaxy,Galaxy,galaxy-z-fold5,Galaxy Z Fold5,256GB,256,52000,15600,5200,2026-12-17
+galaxy,Galaxy,galaxy-z-fold5,Galaxy Z Fold5,512GB,512,58000,17400,5800,2026-12-17
+galaxy,Galaxy,galaxy-z-fold5,Galaxy Z Fold5,1TB,1024,61000,18300,6100,2026-12-17
+galaxy,Galaxy,galaxy-a54-5g,Galaxy A54 5G,128GB,128,16000,4800,1600,2026-12-17
+galaxy,Galaxy,galaxy-s23,Galaxy S23,256GB,256,12000,3600,1200,2026-12-17
+galaxy,Galaxy,galaxy-s23-ultra,Galaxy S23 Ultra,256GB,256,53000,15900,5300,2026-12-17
+galaxy,Galaxy,galaxy-s23-ultra,Galaxy S23 Ultra,512GB,512,57000,17100,5700,2026-12-17
+galaxy,Galaxy,galaxy-s23-ultra,Galaxy S23 Ultra,1TB,1024,65000,19500,6500,2026-12-17
+galaxy,Galaxy,galaxy-s23plus,Galaxy S23+,256GB,256,12000,3600,1200,2026-12-17
+galaxy,Galaxy,galaxy-s23plus,Galaxy S23+,512GB,512,12000,3600,1200,2026-12-17
+galaxy,Galaxy,galaxy-a23-5g,Galaxy A23 5G,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-z-flip4,Galaxy Z Flip4,128GB,128,8000,2400,800,2026-12-17
+galaxy,Galaxy,galaxy-z-fold4,Galaxy Z Fold4,256GB,256,36000,10700,2900,2026-12-17
+galaxy,Galaxy,galaxy-a53-5g,Galaxy A53 5G,128GB,128,10000,3000,1000,2026-12-17
+galaxy,Galaxy,galaxy-s22-5g,Galaxy S22 5G,256GB,256,7000,2100,700,2026-12-17
+galaxy,Galaxy,galaxy-s22-ultra-5g,Galaxy S22 Ultra 5G,256GB,256,14000,4200,1400,2026-12-17
+galaxy,Galaxy,galaxy-a22-5g,Galaxy A22 5G,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-a21-shinpuru,Galaxy A21 シンプル,64GB,64,500,150,100,2026-12-17
+galaxy,Galaxy,galaxy-z-flip3-5g,Galaxy Z Flip3 5G,128GB,128,7000,2100,700,2026-12-17
+galaxy,Galaxy,galaxy-z-fold3-5g,Galaxy Z Fold3 5G,128GB,128,9000,2700,900,2026-12-17
+galaxy,Galaxy,galaxy-z-fold3-5g,Galaxy Z Fold3 5G,256GB,256,9000,2700,900,2026-12-17
+galaxy,Galaxy,galaxy-a52-5g,Galaxy A52 5G,128GB,128,10000,3000,1000,2026-12-17
+galaxy,Galaxy,galaxy-s21-5g,Galaxy S21 5G,256GB,256,6000,1600,400,2026-12-17
+galaxy,Galaxy,galaxy-a32-5g,Galaxy A32 5G,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s21-ultra-5g,Galaxy S21 Ultra 5G,256GB,256,12000,3600,1200,2026-12-17
+galaxy,Galaxy,galaxy-a51-5g,Galaxy A51 5G,128GB,128,6000,1800,600,2026-12-17
+galaxy,Galaxy,galaxy-a21,Galaxy A21,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-z-fold2-5g,Galaxy Z Fold2 5G,256GB,256,8000,2100,700,2026-12-17
+galaxy,Galaxy,galaxy-note20-ultra-5g,Galaxy Note20 Ultra 5G,256GB,256,17500,5250,1750,2026-12-17
+galaxy,Galaxy,galaxy-a41,Galaxy A41,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s20-5g,Galaxy S20 5G,128GB,128,7000,2100,700,2026-12-17
+galaxy,Galaxy,galaxy-s20plus-5g,Galaxy S20+ 5G,128GB,128,10000,3000,1000,2026-12-17
+galaxy,Galaxy,galaxy-a20,Galaxy A20,32GB,32,500,150,100,2026-12-17
+galaxy,Galaxy,galaxy-note10plus,Galaxy Note10+,256GB,256,8000,2400,800,2026-12-17
+galaxy,Galaxy,galaxy-a30,Galaxy A30,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s10,Galaxy S10,128GB,128,4000,1200,400,2026-12-17
+galaxy,Galaxy,galaxy-s10plus,Galaxy S10+,128GB,128,4000,1200,400,2026-12-17
+galaxy,Galaxy,galaxy-feel2,Galaxy Feel2,32GB,32,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-note9,Galaxy Note9,128GB,128,2000,600,200,2026-12-17
+galaxy,Galaxy,galaxy-a7,Galaxy A7,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s9,Galaxy S9,64GB,64,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s9plus,Galaxy S9+,64GB,64,2000,600,200,2026-12-17
+galaxy,Galaxy,galaxy-note8,Galaxy Note8,64GB,64,3000,900,300,2026-12-17
+galaxy,Galaxy,galaxy-feel,Galaxy Feel,32GB,32,1000,300,100,2026-12-17
+galaxy,Galaxy,galaxy-s8,Galaxy S8,64GB,64,1000,300,100,2026-12-17
+oppo,OPPO,oppo-reno11-a,OPPO Reno11 A,128GB,128,15000,4500,100,2026-12-17
+oppo,OPPO,oppo-reno9-a,OPPO Reno9 A,128GB,128,11000,3000,100,2026-12-17
+oppo,OPPO,oppo-reno7-a,OPPO Reno7 A,128GB,128,8000,2400,100,2026-12-17
+oppo,OPPO,oppo-a55s-5g,OPPO A55s 5G,64GB,64,4000,700,100,2026-12-17
+oppo,OPPO,oppo-a54-5g,OPPO A54 5G,64GB,64,2000,600,100,2026-12-17
+oppo,OPPO,oppo-reno5-a,OPPO Reno5 A,64GB,64,300,200,100,2026-12-17
+oppo,OPPO,oppo-reno5-a,OPPO Reno5 A,128GB,128,6000,1800,100,2026-12-17
+oppo,OPPO,oppo-a73,OPPO A73,64GB,64,4000,900,100,2026-12-17
+oppo,OPPO,oppo-reno3-a,OPPO Reno3 A,128GB,128,4000,1200,100,2026-12-17
+oppo,OPPO,oppo-a5-2020,OPPO A5 2020,64GB,64,1000,300,100,2026-12-17
+oppo,OPPO,oppo-reno-a,OPPO Reno A,64GB,64,300,200,100,2026-12-17
+oppo,OPPO,oppo-reno-a,OPPO Reno A,128GB,128,300,200,100,2026-12-17
+oppo,OPPO,oppo-ax7,OPPO AX7,64GB,64,300,200,100,2026-12-17
+pixel,Pixel,pixel-10a,Pixel 10a,128GB,128,50000,15000,5000,2026-12-17
+pixel,Pixel,pixel-10a,Pixel 10a,256GB,256,57000,17100,5700,2026-12-17
+pixel,Pixel,pixel-10-pro-fold,Pixel 10 Pro Fold,256GB,256,100000,30000,10000,2026-12-17
+pixel,Pixel,pixel-10-pro-fold,Pixel 10 Pro Fold,512GB,512,123000,36900,12300,2026-12-17
+pixel,Pixel,pixel-10,Pixel 10,128GB,128,60000,18000,6000,2026-12-17
+pixel,Pixel,pixel-10,Pixel 10,256GB,256,72000,21600,7200,2026-12-17
+pixel,Pixel,pixel-10-pro,Pixel 10 Pro,256GB,256,80000,24000,8000,2026-12-17
+pixel,Pixel,pixel-10-pro,Pixel 10 Pro,512GB,512,94000,28200,9400,2026-12-17
+pixel,Pixel,pixel-10-pro-xl,Pixel 10 Pro XL,256GB,256,89000,26700,8900,2026-12-17
+pixel,Pixel,pixel-10-pro-xl,Pixel 10 Pro XL,512GB,512,98000,29400,9800,2026-12-17
+pixel,Pixel,pixel-9a,Pixel 9a,128GB,128,35000,10500,3500,2026-12-17
+pixel,Pixel,pixel-9a,Pixel 9a,256GB,256,47000,14100,4700,2026-12-17
+pixel,Pixel,pixel-9-pro,Pixel 9 Pro,128GB,128,55000,16500,5500,2026-12-17
+pixel,Pixel,pixel-9-pro,Pixel 9 Pro,256GB,256,58000,17400,5800,2026-12-17
+pixel,Pixel,pixel-9-pro,Pixel 9 Pro,512GB,512,59000,17700,5900,2026-12-17
+pixel,Pixel,pixel-9-pro-fold,Pixel 9 Pro Fold,256GB,256,76500,22950,7650,2026-12-17
+pixel,Pixel,pixel-9-pro-fold,Pixel 9 Pro Fold,512GB,512,84500,25350,8450,2026-12-17
+pixel,Pixel,pixel-9,Pixel 9,128GB,128,47000,14100,4700,2026-12-17
+pixel,Pixel,pixel-9,Pixel 9,256GB,256,50500,15150,5050,2026-12-17
+pixel,Pixel,pixel-9-pro-xl,Pixel 9 Pro XL,128GB,128,55000,16500,5500,2026-12-17
+pixel,Pixel,pixel-9-pro-xl,Pixel 9 Pro XL,256GB,256,67000,20100,6700,2026-12-17
+pixel,Pixel,pixel-9-pro-xl,Pixel 9 Pro XL,512GB,512,71000,21300,7100,2026-12-17
+pixel,Pixel,pixel-8a,Pixel 8a,128GB,128,23000,6900,2300,2026-12-17
+pixel,Pixel,pixel-8,Pixel 8,128GB,128,23000,6900,2300,2026-12-17
+pixel,Pixel,pixel-8,Pixel 8,256GB,256,31000,9300,3100,2026-12-17
+pixel,Pixel,pixel-8-pro,Pixel 8 Pro,128GB,128,33000,9900,2800,2026-12-17
+pixel,Pixel,pixel-8-pro,Pixel 8 Pro,256GB,256,39000,10600,3200,2026-12-17
+pixel,Pixel,pixel-8-pro,Pixel 8 Pro,512GB,512,40000,12000,4000,2026-12-17
+pixel,Pixel,pixel-fold,Pixel Fold,256GB,256,48000,12500,4800,2026-12-17
+pixel,Pixel,pixel-7a,Pixel 7a,128GB,128,15000,4500,1100,2026-12-17
+pixel,Pixel,pixel-7,Pixel 7,128GB,128,19000,5700,1250,2026-12-17
+pixel,Pixel,pixel-7,Pixel 7,256GB,256,22000,6600,2200,2026-12-17
+pixel,Pixel,pixel-7-pro,Pixel 7 Pro,128GB,128,22000,6600,2200,2026-12-17
+pixel,Pixel,pixel-7-pro,Pixel 7 Pro,256GB,256,24000,7200,2400,2026-12-17
+pixel,Pixel,pixel-6a,Pixel 6a,128GB,128,3000,900,300,2026-12-17
+pixel,Pixel,pixel-6,Pixel 6,128GB,128,12000,3000,1200,2026-12-17
+pixel,Pixel,pixel-6,Pixel 6,256GB,256,14000,3000,1400,2026-12-17
+pixel,Pixel,pixel-6-pro,Pixel 6 Pro,128GB,128,16000,4000,1600,2026-12-17
+pixel,Pixel,pixel-6-pro,Pixel 6 Pro,256GB,256,18000,4000,1800,2026-12-17
+pixel,Pixel,pixel-5a-5g,Pixel 5a (5G),128GB,128,6000,1000,600,2026-12-17
+pixel,Pixel,pixel-4a-5g,Pixel 4a 5G,128GB,128,6000,900,600,2026-12-17
+pixel,Pixel,pixel-5,Pixel 5,128GB,128,6000,1000,600,2026-12-17
+pixel,Pixel,pixel-4a,Pixel 4a,128GB,128,3000,800,300,2026-12-17
+pixel,Pixel,pixel-4,Pixel 4,64GB,64,2500,750,250,2026-12-17
+pixel,Pixel,pixel-4,Pixel 4,128GB,128,6000,1000,600,2026-12-17
+pixel,Pixel,pixel-3a,Pixel 3a,64GB,64,1000,300,100,2026-12-17
+pixel,Pixel,pixel-3a-xl,Pixel 3a XL,64GB,64,1000,300,100,2026-12-17
+pixel,Pixel,pixel-3,Pixel 3,64GB,64,1000,300,100,2026-12-17
+pixel,Pixel,pixel-3,Pixel 3,128GB,128,1000,300,100,2026-12-17
+pixel,Pixel,pixel-3-xl,Pixel 3 XL,64GB,64,1000,300,100,2026-12-17
+pixel,Pixel,pixel-3-xl,Pixel 3 XL,128GB,128,1000,300,100,2026-12-17
+xiaomi,Xiaomi,xiaomi-15t,Xiaomi 15T,256GB,256,36000,10800,3600,2026-12-17
+xiaomi,Xiaomi,xiaomi-15t,Xiaomi 15T,512GB,512,37000,11100,3700,2026-12-17
+xiaomi,Xiaomi,xiaomi-15t-pro,Xiaomi 15T Pro,256GB,256,50000,15000,5000,2026-12-17
+xiaomi,Xiaomi,xiaomi-15t-pro,Xiaomi 15T Pro,512GB,512,54000,16200,5400,2026-12-17
+xiaomi,Xiaomi,xiaomi-15t-pro,Xiaomi 15T Pro,1TB,1024,58000,17400,5800,2026-12-17
+xiaomi,Xiaomi,xiaomi-15,Xiaomi 15,256GB,256,45000,13500,4500,2026-12-17
+xiaomi,Xiaomi,xiaomi-15,Xiaomi 15,512GB,512,48000,14400,4800,2026-12-17
+xiaomi,Xiaomi,xiaomi-15-ultra,Xiaomi 15 Ultra,512GB,512,76000,22800,6600,2026-12-17
+xiaomi,Xiaomi,xiaomi-15-ultra,Xiaomi 15 Ultra,1TB,1024,80000,24000,6800,2026-12-17
+xiaomi,Xiaomi,xiaomi-14t,Xiaomi 14T,256GB,256,25000,7500,2500,2026-12-17
+xiaomi,Xiaomi,xiaomi-14t-pro,Xiaomi 14T Pro,256GB,256,36000,10800,3600,2026-12-17
+xiaomi,Xiaomi,xiaomi-14t-pro,Xiaomi 14T Pro,512GB,512,40000,12000,4000,2026-12-17
+xiaomi,Xiaomi,xiaomi-14-ultra,Xiaomi 14 Ultra,512GB,512,64000,19200,6400,2026-12-17
+xiaomi,Xiaomi,xiaomi-13t,Xiaomi 13T,256GB,256,17000,5100,1700,2026-12-17
+xiaomi,Xiaomi,xiaomi-13t-pro,Xiaomi 13T Pro,256GB,256,22000,6600,2200,2026-12-17
+xiaomi,Xiaomi,xiaomi-12t-pro,Xiaomi 12T Pro,128GB,128,15000,4500,1500,2026-12-17
+xiaomi,Xiaomi,xiaomi-12t-pro,Xiaomi 12T Pro,256GB,256,16000,4800,1600,2026-12-17
+xiaomi,Xiaomi,xiaomi-11t,Xiaomi 11T,128GB,128,8000,2400,800,2026-12-17
+xiaomi,Xiaomi,xiaomi-11t-pro,Xiaomi 11T Pro,128GB,128,10000,3000,900,2026-12-17
+xiaomi,Xiaomi,xiaomi-11t-pro,Xiaomi 11T Pro,256GB,256,11000,3300,1000,2026-12-17
+xiaomi,Xiaomi,xiaomi-mi-11-lite-5g,Xiaomi Mi 11 Lite 5G,128GB,128,5000,1500,500,2026-12-17
+huawei,HUAWEI,huawei-p30-lite,HUAWEI P30 lite,64GB,64,2500,750,100,2026-12-17
+huawei,HUAWEI,huawei-p30-pro,HUAWEI P30 Pro,128GB,128,6000,1800,600,2026-12-17
+huawei,HUAWEI,huawei-nova-lite-3,HUAWEI nova lite 3,32GB,32,1000,300,100,2026-12-17
+huawei,HUAWEI,huawei-mate-20-pro,HUAWEI Mate 20 Pro,128GB,128,6000,1800,600,2026-12-17
+huawei,HUAWEI,huawei-p20-lite,HUAWEI P20 lite,32GB,32,300,200,100,2026-12-17
+huawei,HUAWEI,huawei-p20-lite,HUAWEI P20 lite,64GB,64,1000,300,100,2026-12-17
+huawei,HUAWEI,huawei-p20-pro,HUAWEI P20 Pro,128GB,128,2000,600,200,2026-12-17
+huawei,HUAWEI,huawei-nova-lite-2,HUAWEI nova lite 2,32GB,32,1000,300,100,2026-12-17
+huawei,HUAWEI,huawei-nova-lite,HUAWEI nova lite,16GB,16,300,200,100,2026-12-17
+huawei,HUAWEI,huawei-p9-lite-premium,HUAWEI P9 lite PREMIUM,16GB,16,1000,300,100,2026-12-17
+huawei,HUAWEI,huawei-p9-lite,HUAWEI P9 lite,16GB,16,1000,300,100,2026-12-17
+asus,ASUS,zenfone-6-zs630kl,ZenFone 6 ZS630KL,128GB,128,9000,2700,900,2026-12-17
+asus,ASUS,zenfone-6-zs630kl,ZenFone 6 ZS630KL,256GB,256,11000,3300,1100,2026-12-17
+asus,ASUS,zenfone-max-m2,ZenFone Max (M2),32GB,32,1000,300,100,2026-12-17
+asus,ASUS,zenfone-max-m2,ZenFone Max (M2),64GB,64,2500,750,250,2026-12-17
+asus,ASUS,zenfone-live-l1,ZenFone Live (L1),32GB,32,400,120,100,2026-12-17
+asus,ASUS,zenfone-5,ZenFone 5,64GB,64,500,150,100,2026-12-17
+asus,ASUS,zenfone-4-max,ZenFone 4 Max,32GB,32,500,150,100,2026-12-17
+asus,ASUS,zenfone-4,ZenFone 4,64GB,64,500,150,100,2026-12-17
+asus,ASUS,zenfone-3,ZenFone 3,32GB,32,500,150,100,2026-12-17
+asus,ASUS,zenfone-3,ZenFone 3,64GB,64,500,150,100,2026-12-17
+asus,ASUS,zenfone-2-laser,ZenFone 2 Laser,16GB,16,300,200,100,2026-12-17
+asus,ASUS,zenfone-2-laser,ZenFone 2 Laser,32GB,32,300,200,100,2026-12-17
+arrows,arrows,arrows-we2,Arrows We2,64GB,64,4000,1200,400,2026-12-17
+arrows,arrows,arrows-we2,Arrows We2,128GB,128,4000,1200,400,2026-12-17
+arrows,arrows,arrows-we2-plus,Arrows We2 Plus,256GB,256,15000,3100,1500,2026-12-17
+arrows,arrows,arrows-we2-plus-ram-12gb,Arrows We2 Plus (RAM 12GB),256GB,256,15000,4500,1500,2026-12-17
+arrows,arrows,arrows-n,arrows N,128GB,128,9000,2700,900,2026-12-17
+arrows,arrows,arrows-we,arrows We,64GB,64,3000,900,300,2026-12-17
+arrows,arrows,arrows-be4-plus,arrows Be4 Plus,64GB,64,1500,450,150,2026-12-17
+arrows,arrows,arrows-nx9,arrows NX9,128GB,128,4000,1200,400,2026-12-17
+arrows,arrows,arrows-5g-f-51a,arrows 5G F-51A,128GB,128,4000,1200,400,2026-12-17
+arrows,arrows,arrows-be4,arrows Be4,32GB,32,1250,380,130,2026-12-17
+arrows,arrows,arrows-m05,ARROWS M05,32GB,32,1000,300,100,2026-12-17
+arrows,arrows,arrows-u,arrows U,32GB,32,300,200,100,2026-12-17
+arrows,arrows,arrows-be3,arrows Be3,32GB,32,300,200,100,2026-12-17
+arrows,arrows,arrows-be-f-04k,arrows Be F-04K,32GB,32,300,200,100,2026-12-17
+arrows,arrows,arrows-nx-f-01k,arrows NX F-01K,32GB,32,500,150,100,2026-12-17
+arrows,arrows,arrows-m04,arrows M04,16GB,16,1000,300,100,2026-12-17
+arrows,arrows,arrows-be-f-05j,arrows Be F-05J,16GB,16,1000,300,100,2026-12-17
+arrows,arrows,arrows-nx-f-01j,arrows NX F-01J,32GB,32,500,150,100,2026-12-17
+arrows,arrows,arrows-m03,arrows M03,16GB,16,1000,300,100,2026-12-17
+arrows,arrows,arrows-nx-f-02h,arrows NX F-02H,32GB,32,1000,300,100,2026-12-17
+android-one,Android One,android-one-s8,Android One S8,64GB,64,1000,300,100,2026-12-17
+android-one,Android One,android-one-s6,Android One S6,32GB,32,300,200,100,2026-12-17
+android-one,Android One,android-one-s7,Android One S7,32GB,32,1000,300,100,2026-12-17
+android-one,Android One,android-one-s5,Android One S5,32GB,32,300,200,100,2026-12-17
+android-one,Android One,android-one-s4,Android One S4,32GB,32,300,200,100,2026-12-17
+android-one,Android One,android-one-s3,Android One S3,32GB,32,300,200,100,2026-12-17
+android-one,Android One,android-one,Android One,16GB,16,300,200,100,2026-12-17
+htc,HTC,htc-u12plus,HTC U12+,128GB,128,4000,1200,400,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakuraku-smartphone-lite-mr01,らくらくスマートフォン Lite MR01,64GB,64,5000,1500,500,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakuraku-sumaho-a,らくらくスマートフォン a,64GB,64,5000,1500,500,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakurakusmartphone-f-52b,らくらくスマートフォン F-52B,64GB,64,6000,1800,600,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakurakusmartphone-f-42a,らくらくスマートフォン F-42A,32GB,32,2000,600,200,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakurakusmartphone-me-f-01l,らくらくスマートフォン me F-01L,32GB,32,500,150,100,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakurakusmartphone-me-f-03k,らくらくスマートフォン me F-03K,16GB,16,300,200,100,2026-12-17
+rakurakusmartphone,らくらくスマートフォン,rakurakusmartphone4-f-04j,らくらくスマートフォン4 F-04J,16GB,16,300,200,100,2026-12-17
+moto,Moto,moto-g06,moto g06,128GB,128,8000,2400,800,2026-12-17
+moto,Moto,motorola-edge-60,motorola edge 60,128GB,128,20000,6000,2000,2026-12-17
+moto,Moto,motorola-razr-60-ultra,motorola razr 60 ultra,512GB,512,91000,27300,9100,2026-12-17
+moto,Moto,motorola-razr-60,motorola razr 60,512GB,512,57000,17100,5700,2026-12-17
+moto,Moto,motorola-razr-60d,motorola razr 60d,256GB,256,52000,15600,5200,2026-12-17
+moto,Moto,motorola-razr-60s,motorola razr 60s,256GB,256,52000,15600,5200,2026-12-17
+moto,Moto,motorola-edge-60s-pro,motorola edge 60s pro,256GB,256,27000,8100,2700,2026-12-17
+moto,Moto,moto-g66j-5g,moto g66j 5G,128GB,128,8500,2550,850,2026-12-17
+moto,Moto,moto-g66y-5g,moto g66y 5G,128GB,128,11500,3450,1150,2026-12-17
+moto,Moto,motorola-edge-60-pro,motorola edge 60 pro,256GB,256,29000,8700,2900,2026-12-17
+moto,Moto,moto-g05,moto g05,128GB,128,7000,2100,700,2026-12-17
+moto,Moto,motorola-razr-50d,motorola razr 50d,256GB,256,28500,8550,2850,2026-12-17
+moto,Moto,motorola-razr-50-ultra,motorola razr 50 ultra,256GB,256,42000,12600,4200,2026-12-17
+moto,Moto,motorola-razr-50-ultra,motorola razr 50 ultra,512GB,512,46000,13800,4600,2026-12-17
+moto,Moto,motorola-razr-50,motorola razr 50,512GB,512,25000,7500,2500,2026-12-17
+moto,Moto,motorola-razr-50s,motorola razr 50s,256GB,256,26000,7800,2600,2026-12-17
+moto,Moto,motorola-edge-50-pro,motorola edge 50 pro,256GB,256,26000,7800,2600,2026-12-17
+moto,Moto,motorola-edge-50s-pro,motorola edge 50s pro,256GB,256,20000,6000,2000,2026-12-17
+moto,Moto,moto-g64y-5g,moto g64y 5G,128GB,128,9500,2850,950,2026-12-17
+moto,Moto,moto-g64-5g,moto g64 5G,128GB,128,9500,2850,950,2026-12-17
+moto,Moto,moto-edge-40-neo,moto edge 40 neo,256GB,256,9000,2700,900,2026-12-17
+moto,Moto,moto-g24,moto g24,128GB,128,1000,200,100,2026-12-17
+moto,Moto,moto-g53s-5g,moto g53s 5G,128GB,128,5000,1500,500,2026-12-17
+moto,Moto,motorola-razr-40s,Motorola Razr 40s,256GB,256,19000,5700,1900,2026-12-17
+moto,Moto,moto-g52j-5g-special,moto g52j 5G SPECIAL,256GB,256,12500,3750,1250,2026-12-17
+moto,Moto,motorola-razr-40,Motorola Razr 40,256GB,256,19000,5700,1900,2026-12-17
+moto,Moto,motorola-razr-40-ultra,Motorola Razr 40 Ultra,256GB,256,32000,9600,2050,2026-12-17
+moto,Moto,motorola-edge-40,motorola edge 40,256GB,256,12500,3750,1200,2026-12-17
+moto,Moto,moto-g52j-5g-ii,moto g52j 5G II,128GB,128,9500,2850,950,2026-12-17
+moto,Moto,moto-g53y-5g,moto g53y 5G,128GB,128,3000,900,300,2026-12-17
+moto,Moto,moto-g53j-5g,moto g53j 5G,128GB,128,5500,1650,550,2026-12-17
+moto,Moto,moto-g13,Moto G13,128GB,128,7000,2100,700,2026-12-17
+moto,Moto,moto-g32,moto g32,128GB,128,8000,2400,800,2026-12-17
+moto,Moto,moto-g52j-5g,moto g52j 5G,128GB,128,7500,2250,750,2026-12-17
+moto,Moto,motorola-edge-30-pro,Motorola edge 30 PRO,128GB,128,12500,2850,950,2026-12-17
+moto,Moto,motorola-edge-30-pro,Motorola edge 30 PRO,256GB,256,14500,4350,1150,2026-12-17
+moto,Moto,moto-g31,moto g31,128GB,128,8000,2400,800,2026-12-17
+moto,Moto,motorola-edge-20,motorola edge 20,128GB,128,10500,3150,1050,2026-12-17
+moto,Moto,motorola-edge-20-fusion,motorola edge 20 fusion,128GB,128,8500,1950,650,2026-12-17
+moto,Moto,moto-g50-5g,Moto G50 5G,128GB,128,7000,2100,700,2026-12-17
+moto,Moto,moto-g100,Moto G100,128GB,128,6500,1950,650,2026-12-17
+moto,Moto,moto-g-pro,Moto G Pro,128GB,128,300,200,100,2026-12-17
+moto,Moto,moto-g7,moto g7,64GB,64,2000,600,200,2026-12-17
+moto,Moto,moto-e5,moto e5,16GB,16,1000,300,100,2026-12-17
+moto,Moto,moto-g5s-plus,Moto G5s Plus,32GB,32,1000,300,100,2026-12-17
+moto,Moto,moto-g5-plus,Moto G5 Plus,32GB,32,500,150,100,2026-12-17
+lg,LG,lg-velvet,LG Velvet,128GB,128,5000,1500,500,2026-12-17
+lg,LG,lg-v60-thinq-5g,LG V60 ThinQ 5G,128GB,128,7000,2100,700,2026-12-17
+lg,LG,lg-style-l-03k,LG style L-03K,64GB,64,1000,300,100,2026-12-17
+lg,LG,lg-v30plus,LG V30+,128GB,128,2000,600,200,2026-12-17
+zte,ZTE,libero-5g-iii,Libero 5G Ⅲ,64GB,64,2000,600,200,2026-12-17
+zte,ZTE,libero-5g-ii,Libero 5G II,64GB,64,2000,600,200,2026-12-17
+zte,ZTE,libero-5g,Libero 5G,64GB,64,2000,600,200,2026-12-17
+zte,ZTE,libero-s10,Libero S10,32GB,32,1000,300,100,2026-12-17
+zte,ZTE,zte-m-z-01k,ZTE M Z-01K,64GB,64,1500,450,150,2026-12-17
+zte,ZTE,mono-mo-01k,MONO MO-01K,32GB,32,500,150,100,2026-12-17
+zte,ZTE,mono-mo-01j,MONO MO-01J,16GB,16,1000,300,100,2026-12-17
+basio,BASIO,basio4,BASIO4,32GB,32,300,200,100,2026-12-17
+basio,BASIO,basio3,BASIO3,32GB,32,300,200,100,2026-12-17
+basio,BASIO,basio2-shv36,BASIO2 SHV36,16GB,16,300,200,100,2026-12-17
+kantansumaho,かんたんスマホ,kantansumaho2,かんたんスマホ2,32GB,32,1000,300,100,2026-12-17
+kantansumaho,かんたんスマホ,kantansumaho-705kc,かんたんスマホ 705KC,32GB,32,300,200,100,2026-12-17
+simplesumaho,シンプルスマホ,simplesumaho5,シンプルスマホ5,32GB,32,1500,450,150,2026-12-17
+digno,DIGNO,digno-bx,DIGNO BX,32GB,32,1000,300,100,2026-12-17
+gratina,GRATINA,gratina-kyv48,GRATINA KYV48,32GB,32,500,150,100,2026-12-17
+torque,TORQUE,torque-g03,TORQUE G03,32GB,32,600,180,100,2026-12-17
+vaio,VAIO,vaio-phone-a-vpa0511s,VAIO Phone A VPA0511S,16GB,16,500,150,100,2026-12-17
+nothing,Nothing,nothing-phone-2,Nothing Phone (2),128GB,128,24000,7200,2400,2026-12-17
+nothing,Nothing,nothing-phone-2-ram-12gb,Nothing Phone (2) (RAM 12GB),256GB,256,29000,8700,2900,2026-12-17
+nothing,Nothing,nothing-phone-2-ram-12gb,Nothing Phone (2) (RAM 12GB),512GB,512,31000,9300,3100,2026-12-17
+nothing,Nothing,nothing-phone-1,Nothing Phone (1),128GB,128,14000,4200,1400,2026-12-17
+nothing,Nothing,nothing-phone-1,Nothing Phone (1),256GB,256,15000,4500,1500,2026-12-17
+nothing,Nothing,nothing-phone-1-ram-12gb,Nothing Phone (1) (RAM 12GB),256GB,256,19000,5700,1900,2026-12-17
+redmi,REDMI,redmi-note-15-5g,Redmi Note 15 5G,256GB,256,19000,5700,1900,2026-12-17
+redmi,REDMI,redmi-note-15-5g,Redmi Note 15 5G,512GB,512,21000,6300,2100,2026-12-17
+redmi,REDMI,redmi-note-15-pro-5g,Redmi Note 15 Pro 5G,256GB,256,23000,6900,2300,2026-12-17
+redmi,REDMI,redmi-note-15-pro-5g,Redmi Note 15 Pro 5G,512GB,512,24000,7200,2400,2026-12-17
+redmi,REDMI,redmi-15-5g,Redmi 15 5G,128GB,128,9000,2700,900,2026-12-17
+redmi,REDMI,redmi-15-5g,Redmi 15 5G,256GB,256,9000,2700,900,2026-12-17
+redmi,REDMI,redmi-note-14-pro-5g,Redmi Note 14 Pro 5G,256GB,256,11000,3300,1100,2026-12-17
+redmi,REDMI,redmi-note-14-pro-5g,Redmi Note 14 Pro 5G,512GB,512,12000,3600,1200,2026-12-17
+redmi,REDMI,redmi-14c,Redmi 14C,128GB,128,7000,2100,700,2026-12-17
+redmi,REDMI,redmi-14c-ram-8gb,Redmi 14C (RAM 8GB),256GB,256,7000,2100,700,2026-12-17
+redmi,REDMI,redmi-note-13-pro-5g,Redmi Note 13 Pro 5G,256GB,256,5000,1500,500,2026-12-17
+redmi,REDMI,xiaomi-redmi-12-5g,Xiaomi Redmi 12 5G,128GB,128,5000,700,500,2026-12-17
+redmi,REDMI,xiaomi-redmi-12-5g-ram-8gb,Xiaomi Redmi 12 5G (RAM 8GB),256GB,256,7000,800,700,2026-12-17
+redmi,REDMI,xiaomi-redmi-12c,Xiaomi Redmi 12C,64GB,64,5000,1500,500,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-11-pro-5g,Xiaomi Redmi Note 11 Pro 5G,128GB,128,8000,2300,600,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-10t,Xiaomi Redmi Note 10T,64GB,64,3000,900,300,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-11,Xiaomi Redmi Note 11,64GB,64,5000,1000,100,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-10-je,Xiaomi Redmi Note 10 JE,64GB,64,2000,600,200,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-10-pro,Xiaomi Redmi Note 10 Pro,128GB,128,6000,1800,500,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-9t,Xiaomi Redmi Note 9T,64GB,64,1000,300,100,2026-12-17
+redmi,REDMI,xiaomi-redmi-9t,Xiaomi Redmi 9T,64GB,64,1500,450,150,2026-12-17
+redmi,REDMI,xiaomi-redmi-9t,Xiaomi Redmi 9T,128GB,128,4000,1200,400,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-9s,Xiaomi Redmi Note 9S,64GB,64,1000,300,100,2026-12-17
+redmi,REDMI,xiaomi-redmi-note-9s,Xiaomi Redmi Note 9S,128GB,128,1000,300,100,2026-12-17
+poco,POCO,poco-f8-pro,POCO F8 Pro,256GB,256,38000,11400,3800,2026-12-17
+poco,POCO,poco-f8-pro,POCO F8 Pro,512GB,512,44000,13200,4400,2026-12-17
+poco,POCO,poco-m8-5g,POCO M8 5G,256GB,256,15000,4500,1500,2026-12-17
+poco,POCO,poco-f7,POCO F7,256GB,256,22000,6600,2200,2026-12-17
+poco,POCO,poco-f7,POCO F7,512GB,512,25000,7500,2500,2026-12-17
+poco,POCO,poco-m7-pro-5g,POCO M7 Pro 5G,256GB,256,8000,2400,800,2026-12-17
+poco,POCO,poco-f7-pro,POCO F7 Pro,256GB,256,30000,9000,3000,2026-12-17
+poco,POCO,poco-f7-pro,POCO F7 Pro,512GB,512,30000,9000,3000,2026-12-17
+poco,POCO,poco-f7-ultra,POCO F7 Ultra,256GB,256,33000,9900,3300,2026-12-17
+poco,POCO,poco-f7-ultra,POCO F7 Ultra,512GB,512,36000,10800,3600,2026-12-17
+poco,POCO,poco-x7-pro,POCO X7 Pro,256GB,256,18000,5400,1800,2026-12-17
+poco,POCO,poco-x7-pro,POCO X7 Pro,512GB,512,23000,6900,2300,2026-12-17
+poco,POCO,poco-f6-pro,POCO F6 Pro,256GB,256,26000,7800,2600,2026-12-17
+poco,POCO,poco-f6-pro,POCO F6 Pro,512GB,512,27000,8100,2700,2026-12-17
+poco,POCO,xiaomi-poco-f4-gt,Xiaomi Poco F4 GT,128GB,128,18000,5400,1800,2026-12-17
+poco,POCO,xiaomi-poco-f4-gt,Xiaomi Poco F4 GT,256GB,256,21000,6300,2100,2026-12-17

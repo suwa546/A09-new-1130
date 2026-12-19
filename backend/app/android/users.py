@@ -43,7 +43,12 @@ HASHER = PasswordHasher()
 def _same_origin(request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
     origin = request.headers.get("origin")
-    if (origin and origin != f"{request.url.scheme}://{request.url.netloc}") or (
+    expected_origins = {f"{request.url.scheme}://{request.url.netloc}"}
+    fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip()
+    fwd_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+    if fwd_proto and fwd_host:
+        expected_origins.add(f"{fwd_proto}://{fwd_host}")
+    if (origin and origin not in expected_origins) or (
         request.headers.get("sec-fetch-site") not in (None, "same-origin", "none")
     ):
         raise HTTPException(403, "PC画面から操作してください。")

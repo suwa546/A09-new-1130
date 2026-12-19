@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>事前スキャン</title>
+<link rel="stylesheet" href="seller.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="header-bar">
+    <button type="button" class="back-btn" id="btn-back" data-back hidden>＜ 戻る</button>
+    <h1 id="screen-title">事前スキャン</h1>
+    <span class="sc-badge" id="screen-badge">SC-01</span>
+  </header>
+
+  <ol class="steps" id="steps" hidden>
+    <li data-step="1">端末</li>
+    <li data-step="2">状態</li>
+    <li data-step="3">撮影</li>
+    <li data-step="4">結果</li>
+    <li data-step="5">申込</li>
+  </ol>
+
+  <div id="global-error" class="banner ng" role="alert" hidden></div>
+  <div id="global-restart" hidden><button type="button" class="btn btn-primary" id="btn-restart-expired">査定をやり直す</button></div>
+
+  <section id="SC-01" data-title="事前スキャン" hidden>
+    <div class="card hero">
+      <div class="brand">
+        <svg width="26" height="28" viewBox="0 0 30 32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <rect x="5" y="2" width="20" height="28" rx="4" />
+          <path d="M12 6h6M13 26h4M10 16l3.5 3.5L21 12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        中古スマホ買取
+      </div>
+      <h2>送る前に、<br>買取額の目安がわかります</h2>
+      <ul class="check-list">
+        <li>登録・ログインはいりません</li>
+        <li>スマホのカメラで6方向を撮るだけ</li>
+        <li>その場で仮査定額がわかり、そのまま申し込めます</li>
+      </ul>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-start">はじめる</button>
+    <div id="resume-box" hidden>
+      <button type="button" class="btn" id="btn-resume">前回の続きから</button>
+    </div>
+  </section>
+
+  <section id="SC-03" data-title="査定の流れ" hidden>
+    <div class="card">
+      <h3>4つのステップ</h3>
+      <ol class="flow-list">
+        <li>機種・容量・色を選ぶ</li>
+        <li>気になる症状を選ぶ</li>
+        <li>売りたいスマホを6方向から撮る</li>
+        <li>仮査定額を見て申し込む</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>用意するもの</h3>
+      <ul class="check-list">
+        <li>売りたいスマホ（画面は消しておく）</li>
+        <li>無地の机か紙</li>
+        <li>明るい場所</li>
+      </ul>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-go-input">撮影して査定する</button>
+    <button type="button" class="btn" id="btn-go-info">撮影せずに申し込む（情報入力のみ）</button>
+    <p class="note">撮影しない場合は、機種と症状を入れるだけで申し込めます。仮査定額は症状を選んだときだけ出ます。</p>
+  </section>
+
+  <section id="SC-04" data-title="端末情報の入力" data-step="1" hidden>
+    <div class="card">
+      <div class="field">
+        <label for="in-series">メーカー・シリーズ</label>
+        <select class="input" id="in-series"></select>
+      </div>
+      <div class="field">
+        <label for="in-model">機種</label>
+        <select class="input" id="in-model"></select>
+        <small class="field-error" id="err-model" hidden></small>
+      </div>
+      <div class="field">
+        <label for="in-storage">容量</label>
+        <select class="input" id="in-storage"></select>
+        <small class="field-error" id="err-storage" hidden></small>
+      </div>
+      <div class="field">
+        <label for="in-color">色</label>
+        <input class="input" id="in-color" type="text" maxlength="100" placeholder="例：ブラック">
+        <small class="field-error" id="err-color" hidden></small>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-input-next">次へ</button>
+  </section>
+
+  <section id="SC-05" data-title="端末の状態" data-step="2" hidden>
+    <div class="banner">当てはまるものをすべて選んでください。何もなければ、選ばずに「次へ」を押してください。</div>
+    <div id="symptom-list"></div>
+    <small class="field-error" id="err-symptoms" hidden></small>
+    <button type="button" class="btn btn-primary" id="btn-symptom-next">次へ</button>
+  </section>
+
+  <section id="SC-06" data-title="外観の撮影" data-step="3" hidden>
+    <div class="banner">
+      <strong>きれいに撮るコツ</strong>
+      <ul>
+        <li>画面を消して、無地の机か紙の上に置く</li>
+        <li>明るい場所で、端末全体が写るように撮る</li>
+      </ul>
+    </div>
+    <div class="progress-box">撮影済み：<span id="taken-count">0</span> / 6</div>
+    <div id="slot-list"></div>
+    <small class="field-error" id="err-photos" hidden></small>
+    <button type="button" class="btn btn-primary" id="btn-analyze" disabled>写真を送って判定する</button>
+    <div id="skip-box">
+      <button type="button" class="btn" id="btn-skip-scan">撮影せずに申し込む</button>
+      <p class="note">写真を撮らずに、入力した情報だけで申し込みます。</p>
+    </div>
+  </section>
+
+  <section id="SC-07" data-title="撮影" data-step="3" hidden>
+    <div class="card">
+      <div class="diagram" id="cam-diagram"></div>
+      <p class="guide" id="cam-guide"></p>
+    </div>
+    <label class="btn btn-primary" for="in-photo">カメラを起動する</label>
+    <input class="file-input" id="in-photo" type="file" accept="image/*" capture="environment">
+    <small class="field-error" id="err-photo" hidden></small>
+  </section>
+
+  <section id="SC-08" data-title="撮影の確認" data-step="3" hidden>
+    <div class="card">
+      <img class="preview" id="preview" alt="撮った写真">
+      <p class="note">端末全体が写っていて、暗くなく、ぶれていないか確かめてください。</p>
+    </div>
+    <div class="banner" id="upload-status" hidden>送信しています…</div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="btn-retake">撮り直す</button>
+      <button type="button" class="btn btn-primary" id="btn-use-photo">この写真を使う</button>
+    </div>
+  </section>
+
+  <section id="SC-09" data-title="解析中" data-step="3" hidden>
+    <div class="card center">
+      <div class="spinner"></div>
+      <p>写真から割れを調べています。<br>しばらくお待ちください。</p>
+    </div>
+  </section>
+
+  <section id="SC-10" data-title="撮り直しのお願い" data-step="3" hidden>
+    <div class="banner warn">
+      <strong>撮り直してください</strong>
+      写真が暗いか、ぶれているため、判定できません。
+    </div>
+    <div class="card">
+      <ul class="reason-list" id="retake-list"></ul>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-retake-go">撮り直す</button>
+    <button type="button" class="btn" id="btn-retake-skip">目安なしで結果へ進む</button>
+  </section>
+
+  <section id="SC-11" data-title="判定できませんでした" data-step="3" hidden>
+    <div class="banner warn">
+      <strong>自動で判定できませんでした</strong>
+      端末全体が写るように撮り直すか、目安なしで結果へ進んでください。
+    </div>
+    <div class="card">
+      <div class="label-sm">判定できなかった面</div>
+      <div class="result-grade" id="unjudgeable-faces"></div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-unj-retake">撮り直す</button>
+    <button type="button" class="btn" id="btn-unj-skip">目安なしで結果へ進む</button>
+  </section>
+
+  <section id="SC-12" data-title="査定結果" data-step="4" hidden>
+    <div class="card">
+      <div class="result-top">
+        <div class="grade-badge" id="r-grade-letter">-</div>
+        <div>
+          <div class="label-sm">等級の目安</div>
+          <div class="result-grade" id="r-grade"></div>
+        </div>
+      </div>
+      <div class="amount-box">
+        <div class="label-sm">仮査定額</div>
+        <div class="amount" id="r-amount"></div>
+        <div class="amount-sub" id="r-amount-sub" hidden></div>
+      </div>
+      <dl class="meta-list">
+        <div><dt>機種</dt><dd id="r-model"></dd></div>
+        <div><dt>容量</dt><dd id="r-storage"></dd></div>
+        <div><dt>色</dt><dd id="r-color"></dd></div>
+        <div><dt>気になる症状</dt><dd id="r-symptoms"></dd></div>
+        <div><dt>事前スキャン</dt><dd id="r-scan"></dd></div>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>この機種の買取額</h3>
+      <table class="price-table">
+        <thead><tr><th>等級</th><th>状態</th><th>買取額</th></tr></thead>
+        <tbody id="r-price-table"></tbody>
+      </table>
+      <p class="note">買取額は <span id="r-price-date"></span> 時点のものです。最終の買取額は、届いた端末を検品して決まります。</p>
+      <p class="note">この査定の有効期限：<span id="r-expires"></span></p>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-apply">この内容で申し込む</button>
+    <button type="button" class="btn" id="btn-start-over">はじめからやり直す</button>
+  </section>
+
+  <section id="SC-15" data-title="申込（連絡先の入力）" data-step="5" hidden>
+    <div class="card">
+      <div class="field">
+        <label for="in-name">氏名</label>
+        <input class="input" id="in-name" type="text" maxlength="100" autocomplete="name">
+        <small class="field-error" id="err-name" hidden></small>
+      </div>
+      <div class="field">
+        <label for="in-email">メールアドレス</label>
+        <input class="input" id="in-email" type="email" maxlength="254" autocomplete="email">
+        <small class="field-error" id="err-email" hidden></small>
+      </div>
+      <div class="field">
+        <label for="in-imei">IMEI <span class="optional">（わかれば）</span></label>
+        <input class="input" id="in-imei" type="text" inputmode="numeric" maxlength="20">
+        <small class="field-hint">売りたいスマホで *#06# に電話をかけると表示されます</small>
+        <small class="field-error" id="err-imei" hidden></small>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-apply-send">申し込む</button>
+  </section>
+
+  <section id="SC-16" data-title="申込の完了" hidden>
+    <div class="banner ok"><strong>申込が完了しました</strong>下の申込番号を控えて、端末と一緒に送ってください。</div>
+    <div class="card center">
+      <div class="label-sm">申込番号</div>
+      <div class="app-no" id="done-no"></div>
+      <p class="note">受付ではこの番号だけで申込を確認します。英字の「A」と10桁の数字です。</p>
+    </div>
+    <div class="card">
+      <h3>このあとの流れ</h3>
+      <ol class="flow-list">
+        <li>申込番号を紙にはっきり書く</li>
+        <li>その紙と売りたいスマホを一緒に箱に入れて送る</li>
+        <li>届いた端末を検品して、買取額が決まる</li>
+      </ol>
+      <p class="note">この画面のスクリーンショットも残しておくと安心です。</p>
+    </div>
+    <button type="button" class="btn" id="btn-new">新しい査定をはじめる</button>
+  </section>
+</div>
+
+<script src="seller.js"></script>
+</body>
+</html>

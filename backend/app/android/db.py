@@ -946,6 +946,11 @@ class AndroidInspectionDB:
         imei: str | None = None,
     ) -> list[dict[str, Any]]:
         with self.connect() as conn:
+            prescan_photos = (
+                "(SELECT COUNT(*) FROM photos ph WHERE ph.case_id = p.id AND ph.purpose = 'APPRAISAL')"
+                if self.database_url
+                else "(SELECT COUNT(*) FROM photos ph WHERE ph.appraisal_id = p.id)"
+            )
             query = f"""
                 SELECT
                     a.id,
@@ -960,6 +965,7 @@ class AndroidInspectionDB:
                     p.color,
                     p.grade,
                     p.amount_yen,
+                    {prescan_photos} AS prescan_photo_count,
                     CASE WHEN rd.id IS NOT NULL THEN 1 ELSE 0 END AS already_received
                 FROM {self.applications_read} a
                 JOIN {self.appraisals_read} p ON p.id = a.appraisal_id
@@ -1109,6 +1115,7 @@ class AndroidInspectionDB:
                           "appraisal_model_name","appraisal_capacity_gb","appraisal_color","appraisal_grade",
                           "appraisal_amount_yen","appraisal_assessed_at")
                 conn.execute("UPDATE photos SET case_id=? WHERE case_id=? AND purpose='APPRAISAL'", (device_id,application_id))
+                conn.execute("UPDATE appraisal_symptoms SET case_id=? WHERE case_id=?", (device_id,application_id))
                 conn.execute("DELETE FROM device_cases WHERE id=? AND case_status='APPLIED'", (application_id,))
                 assignments = ", ".join(name+"=?" for name in fields)
                 changed = conn.execute(f"UPDATE device_cases SET {assignments} WHERE id=? AND application_no IS NULL AND received_by=?",

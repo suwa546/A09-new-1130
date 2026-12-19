@@ -28,7 +28,7 @@ from .constants import (
     STAGE_LABELS,
     STAGE_NFC_FELICA,
 )
-from .db import AndroidInspectionDB, DomainRuleError
+from .db import AndroidInspectionDB, DomainRuleError, configured_env_value
 from .felica_bridge import read_felica_idm
 from .users import create_users_router
 from .schemas import (
@@ -61,6 +61,35 @@ def _lan_ip() -> str:
         return ip
     except OSError:
         return "127.0.0.1"
+
+
+def _resolve_public_base_url(request: Request) -> str:
+    """スマホ用QRコードの公開ベースURLを解決する。
+
+    優先順位:
+    1. 環境変数 / .env の PUBLIC_BASE_URL（Cloudflare Tunnel / VS Code ポート転送等の HTTPS URL）
+    2. リバースプロキシの X-Forwarded-Proto + X-Forwarded-Host
+    3. localhost 以外の Host ヘッダー（LAN IP や独自ドメインで直接アクセス時）
+    4. フォールバック: PC の LAN IP
+    """
+    configured = configured_env_value("PUBLIC_BASE_URL")
+    if configured:
+        return configured.rstrip("/")
+
+    fwd_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+    if fwd_host:
+        fwd_proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+        return f"{fwd_proto}://{fwd_host}".rstrip("/")
+
+    raw_host = (request.headers.get("host") or "").strip()
+    host_only = raw_host.split(":")[0].lower()
+    if raw_host and host_only not in ("127.0.0.1", "localhost", "[::1]", "testserver"):
+        scheme = (request.headers.get("x-forwarded-proto") or request.url.scheme or "http").split(",")[0].strip()
+        return f"{scheme}://{raw_host}".rstrip("/")
+
+    port = request.url.port or 8000
+    scheme = request.url.scheme or "http"
+    return f"{scheme}://{_lan_ip()}:{port}"
 
 
 def _detect_os_type(
@@ -498,8 +527,8 @@ def create_android_router(
             raise _handle_domain_error(exc)
 
         port = request.url.port or 8000
-        host = _lan_ip()
-        scheme = request.url.scheme or "http"
+        local_scheme = request.url.scheme or "http"
+        base_url = _resolve_public_base_url(request)
         if body.purpose == "NFC":
             path = f"/web-test/nfc.html?token={session['token']}"
         else:
@@ -508,8 +537,11 @@ def create_android_router(
             path = "/demo" + path
         return {
             "session": session,
-            "url": f"{scheme}://{host}:{port}{path}",
-            "local_url": f"{scheme}://127.0.0.1:{port}{path}",
+            "path": path,
+            "base_url": base_url,
+            "url": f"{base_url}{path}",
+            "local_url": f"{local_scheme}://127.0.0.1:{port}{path}",
+            "seller_url": f"{base_url}/seller/",
         }
 
     @router.post("/inspections/{inspection_id}/manual-results")

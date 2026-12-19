@@ -514,3 +514,53 @@ def test_decision_and_inventory_registration_rules(client: SyncAsgiClient):
     )
     assert post_edit.status_code == 409
     assert post_edit.json()["detail"]["code"] == "R07_LOCKED_BY_INVENTORY"
+
+
+def test_web_session_public_url_and_https_tunnel_headers(client: SyncAsgiClient, monkeypatch: pytest.MonkeyPatch):
+    """大学Wi-Fi等のHTTPSトンネル経由でPC-08/PC-09のQR URLとログインOrigin検証が機能することを検証。"""
+    conn_id = client.post(
+        "/api/android/station/demo-device",
+        json={"model_name": "Google Pixel 8", "capacity_gb": 128},
+    ).json()["connections"][0]["id"]
+    insp_id = client.post(
+        "/api/android/receptions",
+        json={"connection_id": conn_id, "application_id": None},
+    ).json()["inspection"]["id"]
+
+    # 1. X-Forwarded-Proto / X-Forwarded-Host から HTTPS トンネルURLを自動反映
+    res_fwd = client.post(
+        f"/api/android/inspections/{insp_id}/web-sessions",
+        json={"purpose": "DEVICE_TEST", "ttl_minutes": 15},
+        headers={
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "demo-tunnel.trycloudflare.com",
+        },
+    )
+    assert res_fwd.status_code == 200
+    body_fwd = res_fwd.json()
+    assert body_fwd["url"].startswith("https://demo-tunnel.trycloudflare.com/web-test/index.html?token=")
+    assert body_fwd["seller_url"] == "https://demo-tunnel.trycloudflare.com/seller/"
+
+    # 2. PUBLIC_BASE_URL 環境変数が最優先される
+    monkeypatch.setenv("PUBLIC_BASE_URL", "https://univ-demo.devtunnels.ms/")
+    res_env = client.post(
+        f"/api/android/inspections/{insp_id}/web-sessions",
+        json={"purpose": "NFC", "ttl_minutes": 15},
+    )
+    assert res_env.status_code == 200
+    body_env = res_env.json()
+    assert body_env["url"].startswith("https://univ-demo.devtunnels.ms/web-test/nfc.html?token=")
+    assert body_env["seller_url"] == "https://univ-demo.devtunnels.ms/seller/"
+
+    # 3. HTTPSトンネル経由のログインも _same_origin で403にならない
+    login_res = client.post(
+        "/api/android/users/login",
+        json={"email": "jiro@example.com", "password": "demo-admin-password"},
+        headers={
+            "origin": "https://demo-tunnel.trycloudflare.com",
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": "demo-tunnel.trycloudflare.com",
+            "sec-fetch-site": "same-origin",
+        },
+    )
+    assert login_res.status_code == 200

@@ -375,7 +375,7 @@ async function searchApplications({ applicationNo = "", imei = "" } = {}) {
     const tbody = document.getElementById("app-search-body");
     const rows = data.applications || [];
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="muted">該当する申込が見つかりませんでした。</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="muted">該当する申込が見つかりませんでした。</td></tr>`;
       return;
     }
     tbody.innerHTML = rows
@@ -389,6 +389,7 @@ async function searchApplications({ applicationNo = "", imei = "" } = {}) {
             <td>${escapeHtml(a.model_name)} ${a.capacity_gb}GB</td>
             <td>${escapeHtml(a.grade || "-")}</td>
             <td>${a.amount_yen != null ? `${Number(a.amount_yen).toLocaleString()}円` : "-"}</td>
+            <td>${a.prescan_photo_count > 0 ? `<span class="badge badge-ok">あり</span>` : `<span class="badge badge-na">なし</span>`}</td>
             <td>${escapeHtml((a.submitted_at || "").slice(0, 10))}</td>
             <td>
               <button class="btn btn-sm btn-primary" ${disabled} onclick="confirmReception(${a.id})">${label}</button>
@@ -706,9 +707,50 @@ async function issueWebSession(purpose) {
   }
 }
 
+const PUBLIC_URL_STORAGE_KEY = "inspection_public_base_url";
+
+function getSavedPublicBaseUrl() {
+  try {
+    return (localStorage.getItem(PUBLIC_URL_STORAGE_KEY) || "").trim().replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function resolveMobileSessionUrl(sessionData) {
+  const override = getSavedPublicBaseUrl();
+  if (override && sessionData?.path) {
+    return `${override}${sessionData.path}`;
+  }
+  const host = (window.location.hostname || "").toLowerCase();
+  if (
+    window.location.protocol === "https:" &&
+    host &&
+    host !== "127.0.0.1" &&
+    host !== "localhost" &&
+    sessionData?.path
+  ) {
+    return `${window.location.origin}${sessionData.path}`;
+  }
+  return sessionData.url;
+}
+
+function syncPublicUrlInputs(sessionData) {
+  const input = document.getElementById("input-public-base-url");
+  const sellerSpan = document.getElementById("public-seller-url");
+  const saved = getSavedPublicBaseUrl();
+  if (input && document.activeElement !== input) {
+    input.value = saved;
+  }
+  if (sellerSpan) {
+    const base = saved || sessionData?.base_url || window.location.origin;
+    sellerSpan.textContent = `${base.replace(/\/+$/, "")}/seller/`;
+  }
+}
+
 function renderQrBox(sessionData) {
   const qrEl = document.getElementById("qr-container");
-  const url = sessionData.url;
+  const url = resolveMobileSessionUrl(sessionData);
   const img = document.createElement("img");
   img.alt = "Web検査QRコード";
   img.width = 176;
@@ -721,6 +763,7 @@ function renderQrBox(sessionData) {
   qrEl.appendChild(img);
   document.getElementById("web-test-url").textContent = url;
   document.getElementById("link-open-web-test").href = sessionData.local_url;
+  syncPublicUrlInputs(sessionData);
 }
 
 function renderWebResultsTable() {
@@ -796,7 +839,7 @@ async function initNfcFelicaScreen() {
 }
 
 function renderNfcBox(sessionData) {
-  document.getElementById("nfc-url-box").textContent = sessionData.url;
+  document.getElementById("nfc-url-box").textContent = resolveMobileSessionUrl(sessionData);
   document.getElementById("link-open-nfc-test").href = sessionData.local_url;
 }
 
@@ -982,6 +1025,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // PC-08
   document.getElementById("btn-issue-web-session").addEventListener("click", () => issueWebSession("DEVICE_TEST"));
+  document.getElementById("btn-apply-public-url")?.addEventListener("click", () => {
+    const raw = (document.getElementById("input-public-base-url")?.value || "").trim().replace(/\/+$/, "");
+    if (raw && !/^https?:\/\/[^/\s]+$/i.test(raw)) {
+      showAlert("公開URLは https://xxxx.trycloudflare.com のように「https://ドメイン」形式で入力してください。", "warn");
+      return;
+    }
+    try {
+      if (raw) localStorage.setItem(PUBLIC_URL_STORAGE_KEY, raw);
+      else localStorage.removeItem(PUBLIC_URL_STORAGE_KEY);
+    } catch {}
+    if (state.webSession) renderQrBox(state.webSession);
+    if (state.nfcSession) renderNfcBox(state.nfcSession);
+    showAlert(raw ? `スマホ用QRコードの公開URLを ${raw} に切り替えました。` : "公開URL設定を解除しました。", "ok");
+  });
+  document.getElementById("btn-clear-public-url")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(PUBLIC_URL_STORAGE_KEY);
+    } catch {}
+    const input = document.getElementById("input-public-base-url");
+    if (input) input.value = "";
+    if (state.webSession) renderQrBox(state.webSession);
+    if (state.nfcSession) renderNfcBox(state.nfcSession);
+    showAlert("公開URL設定を解除しました。", "info");
+  });
   document.getElementById("btn-refresh-web-results").addEventListener("click", refreshInspectionBundle);
   document.getElementById("btn-save-manual-next").addEventListener("click", saveManualResultsAndNext);
 

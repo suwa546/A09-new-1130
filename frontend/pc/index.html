@@ -293,12 +293,13 @@
                   <th>機種（申告）</th>
                   <th>等級の目安</th>
                   <th>仮査定額</th>
+                  <th>事前スキャン</th>
                   <th>申込日</th>
                   <th>操作</th>
                 </tr>
               </thead>
               <tbody id="app-search-body">
-                <tr><td colspan="7" class="muted">申込番号を入力して「呼び出す」または「IMEIで探す」を押してください。</td></tr>
+                <tr><td colspan="8" class="muted">申込番号を入力して「呼び出す」または「IMEIで探す」を押してください。</td></tr>
               </tbody>
             </table>
             <div class="btn-row" style="margin-top: 16px; justify-content: flex-end;">
@@ -502,6 +503,19 @@
                   <button class="btn btn-sm" id="btn-issue-web-session">QRを再発行</button>
                   <a class="btn btn-sm btn-primary" id="link-open-web-test" href="#" target="_blank" rel="noopener">別タブでWeb検査を開く</a>
                 </div>
+                <details style="margin-top: 10px; width: 100%; text-align: left;">
+                  <summary class="muted" style="cursor: pointer; font-size: 12px;">大学Wi-Fi等でスマホから開けないとき（HTTPS公開URLを設定）</summary>
+                  <div style="margin-top: 6px;">
+                    <div class="inline-form">
+                      <input type="url" id="input-public-base-url" placeholder="例: https://xxxx.trycloudflare.com" style="font-size: 12px;" />
+                      <button type="button" class="btn btn-sm btn-primary" id="btn-apply-public-url">QRに反映</button>
+                      <button type="button" class="btn btn-sm" id="btn-clear-public-url">解除</button>
+                    </div>
+                    <div class="muted" style="font-size: 11px; margin-top: 4px;">
+                      ※ Cloudflare Tunnel / VS Code ポート転送の HTTPS URL を貼ると、Web検査・NFC・事前スキャン（<span id="public-seller-url">/seller/</span>）のURLが自動で切り替わります。
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <h3>Web検査の結果</h3>
@@ -836,7 +850,7 @@
     </main>
   </div>
 
-  <script src="./app.js?v=pc01-2"></script>
+  <script src="./app.js?v=pc01-3"></script>
   <script src="./inventory.js?v=pc15-1"></script>
   <script src="./work-time.js?v=pc15-1"></script>
   <script src="./users.js?v=pc01-2"></script>

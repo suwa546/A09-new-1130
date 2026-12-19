@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .android.db import AndroidInspectionDB
 from .android.router import create_android_router
+from .prescan.app import create_prescan_app
 from .vision.router import create_vision_router
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +34,7 @@ app.add_middleware(
 _shared_db = AndroidInspectionDB()
 app.include_router(create_android_router(db=_shared_db))
 app.include_router(create_vision_router(db=_shared_db))
+app.mount("/seller", create_prescan_app(db=_shared_db))
 
 # デモの検査データはサーバープロセス単位で分離し、XAMPPには書き込まない。
 demo_dir = TemporaryDirectory(prefix="pc-inspection-demo-")
